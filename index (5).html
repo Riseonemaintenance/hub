@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1b1d20">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 fill=%27%231b1d20%27/%3E%3Cpolygon points=%273,22 20,5 37,22 37,29 20,12 3,29%27 fill=%27%23f59e0b%27/%3E%3C/svg%3E">
+<title>Rise One Maintenance – Subcontractor Hub</title>
+<style>
+:root{--ink:#1b1d20;--panel:#25282c;--line:#3a3e44;--text:#f5f2ed;--muted:#a4a9b0;--orange:#f59e0b;--orange-d:#d48806;--ok:#58c58a;--bad:#ef6a62;
+--font:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));border-bottom:3px solid var(--orange);background:var(--ink);position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.logo svg{width:38px;height:38px;flex:none}
+.logo b{display:block;font-size:22px;font-weight:800;letter-spacing:-.3px;line-height:1}
+.logo b i{font-style:normal;color:var(--orange)}
+.logo small{display:block;font-size:10px;letter-spacing:3.2px;color:var(--muted);margin-top:3px;font-weight:600}
+.who{font-size:13px;color:var(--muted);text-align:right}
+.who button{background:none;border:0;color:var(--orange);padding:2px 0;cursor:pointer;font-weight:600}
+main{padding:16px 16px 96px;max-width:760px;margin:0 auto}
+h1{font-size:26px;line-height:1.15;margin:8px 0 6px;letter-spacing:-.4px}
+p.lead{color:var(--muted);margin:0 0 18px}
+.auth{max-width:420px;margin:8vh auto 0}
+.auth .logo svg{width:58px;height:58px}.auth .logo b{font-size:34px}.auth .logo small{font-size:12px}
+.auth form{margin-top:26px;display:grid;gap:12px}
+label{font-size:14px;color:var(--muted);display:block;margin-bottom:4px}
+input,textarea,select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;min-height:46px}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
+.btn{background:var(--orange);color:#1b1d20;border:0;border-radius:6px;padding:12px 18px;font-weight:700;min-height:46px;cursor:pointer}
+.btn:active{background:var(--orange-d)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.btn[disabled]{opacity:.5}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.msg{padding:10px 12px;border-left:4px solid var(--orange);background:var(--panel);font-size:14px;margin:12px 0}
+.msg.err{border-color:var(--bad)}.msg.ok{border-color:var(--ok)}
+.tools{display:flex;gap:10px;margin:6px 0 4px}
+.tools input{flex:1}
+ul.list{list-style:none;margin:8px 0 0;padding:0}
+ul.list li{display:flex;justify-content:space-between;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+ul.list li:active{background:var(--panel)}
+.t{font-weight:700}.s{color:var(--muted);font-size:14px}
+.tag{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.tag.Approved{color:var(--ok);border-color:var(--ok)}.tag.Rejected{color:var(--bad);border-color:var(--bad)}.tag.Pending{color:var(--orange);border-color:var(--orange)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--ink);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;background:none;border:0;padding:14px 4px;font-weight:600;color:var(--muted);border-top:3px solid transparent;margin-top:-1px;cursor:pointer}
+nav button.on{color:var(--text);border-top-color:var(--orange)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--ink);border-top:3px solid var(--orange);width:100%;max-width:760px;max-height:92vh;overflow:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 12px;font-size:20px}
+.field{margin-bottom:12px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:14px;margin:10px 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-word}
+.empty{color:var(--muted);padding:28px 4px}
+@media (prefers-reduced-motion:no-preference){.btn{transition:background .15s}}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+var SB_URL="https://comwteihokgljgbozrkk.supabase.co";
+var SB_KEY="sb_publishable_B0nSJI4LAAbkkU0R3TTZag_ZH_6-cD3";
+var sb=window.supabase.createClient(SB_URL,SB_KEY);
+var root=document.getElementById("root");
+var S={user:null,tab:"prospects",prospects:[],loaded:false,apps:[],appsErr:"",q:"",flash:null,booted:null};
+
+function h(tag,a){
+  var e=document.createElement(tag),k,v,kids=Array.prototype.slice.call(arguments,2);
+  a=a||{};
+  for(k in a){v=a[k];
+    if(k==="class")e.className=v;
+    else if(k.indexOf("on")===0)e.addEventListener(k.slice(2),v);
+    else if(k==="value")e.value=v;
+    else if(v===true)e.setAttribute(k,"");
+    else if(v!==false&&v!=null)e.setAttribute(k,v);
+  }
+  (function add(list){list.forEach(function(c){
+    if(c==null||c===false)return;
+    if(Array.isArray(c))return add(c);
+    e.append(c.nodeType?c:document.createTextNode(String(c)));
+  });})(kids);
+  return e;
+}
+var SVGNS="http://www.w3.org/2000/svg";
+function logo(){
+  var s=document.createElementNS(SVGNS,"svg");s.setAttribute("viewBox","0 0 40 40");s.setAttribute("aria-hidden","true");
+  s.innerHTML='<polygon points="3,22 20,5 37,22 37,29 20,12 3,29" fill="#f59e0b"/><path d="M14 35 L26 23 M17 23 H26 V32" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="square"/>';
+  return h("div",{class:"logo"},s,h("div",null,h("b",null,"Rise",h("i",null,"One")),h("small",null,"MAINTENANCE")));
+}
+function uid(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():"id"+Date.now()+Math.random().toString(16).slice(2)}
+function say(text,kind){S.flash={text:text,kind:kind||""};}
+
+/* ---------- field helpers (work with any record shape) ---------- */
+function pick(r,keys){for(var i=0;i<keys.length;i++){var v=r[keys[i]];if(Array.isArray(v))v=v.join(", ");if(v!==undefined&&v!==null&&String(v).trim()!=="")return String(v)}return ""}
+function nameOf(r){return pick(r,["name","fullName","full_name","businessName","business_name","company","contact","title"])||"Unnamed"}
+function subOf(r){return [pick(r,["trades","trade","service","services"]),pick(r,["county","area","location","city","postcode"])].filter(Boolean).join(", ")}
+function statusOf(r){return pick(r,["status","stage"])}
+
+/* ---------- data ---------- */
+async function loadProspects(){
+  var res=await sb.from("riseone_data").select("payload").eq("owner_id",S.user.id).maybeSingle();
+  if(res.error){S.loaded=false;say("Couldn't load your prospects: "+res.error.message,"err");return}
+  var p=res.data&&Array.isArray(res.data.payload)?res.data.payload:[];
+  S.prospects=p.map(function(r){if(!r._id)r._id=r.id||uid();return r});
+  S.loaded=true;
+}
+async function saveProspects(){
+  if(!S.loaded){say("Prospects haven't loaded, so nothing was saved. Reload and try again.","err");return false}
+  var res=await sb.from("riseone_data").upsert({owner_id:S.user.id,payload:S.prospects,updated_at:new Date().toISOString()});
+  if(res.error){say("Save failed: "+res.error.message,"err");return false}
+  return true;
+}
+async function loadApps(){
+  var res=await sb.from("subcontractor_applications").select("*").order("created_at",{ascending:false});
+  if(res.error){S.apps=[];S.appsErr=res.error.message;return}
+  S.apps=res.data||[];S.appsErr="";
+}
+
+
+/* ---------- screens ---------- */
+function showAuth(note){
+  var email=h("input",{type:"email",id:"em",autocomplete:"email",inputmode:"email",required:true,placeholder:"you@example.com"});
+  var btn=h("button",{class:"btn",type:"submit"},"Email me a sign-in link");
+  var out=h("div");
+  if(note)out.append(h("div",{class:"msg err"},note));
+  var form=h("form",{onsubmit:async function(ev){
+    ev.preventDefault();btn.disabled=true;out.replaceChildren();
+    var res=await sb.auth.signInWithOtp({email:email.value.trim(),options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+    btn.disabled=false;
+    if(res.error)out.append(h("div",{class:"msg err"},"Couldn't send the link: "+res.error.message));
+    else out.append(h("div",{class:"msg ok"},"Link sent. Open it in this browser to sign in. Check spam if it doesn't arrive."));
+  }},h("div",null,h("label",{for:"em"},"Admin email"),email),btn);
+  root.replaceChildren(h("main",{class:"auth"},logo(),h("h1",{style:"margin-top:28px"},"Subcontractor Hub"),h("p",{class:"lead"},"Private admin area. Sign in with your admin email."),form,out));
+}
+
+function shell(content){
+  var tabs=[["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
+  var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
+  var nv=h("nav",null,tabs.map(function(t){return h("button",{class:S.tab===t[0]?"on":"",onclick:function(){S.tab=t[0];S.q="";go()}},t[1])}));
+  var fl=S.flash?h("div",{class:"msg "+S.flash.kind},S.flash.text):null;S.flash=null;
+  root.replaceChildren(hd,h("main",null,fl,content),nv);
+}
+
+function go(){
+  if(S.tab==="prospects")return shell(viewProspects());
+  if(S.tab==="apps")return shell(viewApps());
+  shell(viewBackup());
+}
+
+
+/* prospects */
+function viewProspects(){
+  var listBox=h("div");
+  function draw(){
+    var q=S.q.trim().toLowerCase();
+    var rows=S.prospects.filter(function(r){return !q||JSON.stringify(r).toLowerCase().indexOf(q)>-1});
+    listBox.replaceChildren(rows.length?h("ul",{class:"list"},rows.map(function(r){
+      var st=statusOf(r);
+      return h("li",{onclick:function(){editRecord(r,false)}},
+        h("div",null,h("div",{class:"t"},nameOf(r)),h("div",{class:"s"},subOf(r)||pick(r,["phone","email"])||" ")),
+        st?h("span",{class:"tag "+st},st):null);
+    })):h("div",{class:"empty"},S.prospects.length?"No prospects match that search.":"No prospects yet. Add one, or import your backup in the Backup tab."));
+  }
+  draw();
+  return h("div",null,
+    h("h1",null,"Prospects"),
+    h("p",{class:"lead"},S.prospects.length+" saved"),
+    h("div",{class:"tools"},
+      h("input",{type:"search",placeholder:"Search name, trade, county",value:S.q,"aria-label":"Search prospects",oninput:function(e){S.q=e.target.value;draw()}}),
+      h("button",{class:"btn",onclick:function(){editRecord({_id:uid(),name:"",trade:"",county:"",phone:"",email:"",status:"New",notes:""},true)}},"Add")),
+    listBox);
+}
+
+
+function editRecord(rec,isNew){
+  var keys=Object.keys(rec).filter(function(k){return k.charAt(0)!=="_"});
+  var inputs={};
+  var fields=keys.map(function(k){
+    var v=rec[k],el;
+    if(v!==null&&typeof v==="object"&&!Array.isArray(v))return null;
+    if(Array.isArray(v)&&v.some(function(x){return x!==null&&typeof x==="object"}))return null;
+    var txt=Array.isArray(v)?v.join(", "):(v==null?"":String(v));
+    var long=txt.length>60||/note|comment|desc/i.test(k);
+    el=long?h("textarea",{id:"f_"+k},txt):h("input",{id:"f_"+k,value:txt});
+    inputs[k]={el:el,orig:v};
+    return h("div",{class:"field"},h("label",{for:"f_"+k},k),el);
+  });
+  var sheet=h("div",{class:"sheet"});
+  function close(){sheet.remove()}
+  var msg=h("div");
+  var save=h("button",{class:"btn",onclick:async function(){
+    save.disabled=true;
+    Object.keys(inputs).forEach(function(k){
+      var o=inputs[k].orig,val=inputs[k].el.value;
+      if(Array.isArray(o))rec[k]=val.split(",").map(function(x){return x.trim()}).filter(Boolean);
+      else if(typeof o==="number"&&val.trim()!==""&&!isNaN(Number(val)))rec[k]=Number(val);
+      else if(typeof o==="boolean")rec[k]=/^(true|yes|1)$/i.test(val.trim());
+      else rec[k]=val;
+    });
+    if(isNew)S.prospects.unshift(rec);
+    var ok=await saveProspects();
+    if(ok){close();say("Saved.","ok");go()}else{save.disabled=false;msg.replaceChildren(h("div",{class:"msg err"},S.flash?S.flash.text:"Save failed."));S.flash=null}
+  }},"Save");
+  var btns=[save,h("button",{class:"btn ghost",onclick:close},"Cancel")];
+  if(!isNew)btns.push(h("button",{class:"btn bad",onclick:async function(){
+    if(!confirm("Delete "+nameOf(rec)+"? This can't be undone. Export a backup first if unsure."))return;
+    S.prospects=S.prospects.filter(function(r){return r._id!==rec._id});
+    if(await saveProspects()){close();say("Deleted.","ok");go()}
+  }},"Delete"));
+  sheet.append(h("div",null,h("h2",null,isNew?"New prospect":nameOf(rec)),fields,msg,h("div",{class:"row-btns"},btns)));
+  sheet.addEventListener("click",function(e){if(e.target===sheet)close()});
+  document.body.append(sheet);
+}
+
+
+/* applications */
+function viewApps(){
+  var box=h("div",null,h("h1",null,"Applications"),h("p",{class:"lead"},"Subcontractors who registered on the website."));
+  if(S.appsErr)box.append(h("div",{class:"msg err"},"Couldn't load applications: "+S.appsErr));
+  var ref=h("button",{class:"btn ghost",onclick:async function(){await loadApps();go()}},"Refresh");
+  box.append(h("div",{class:"row-btns",style:"margin-top:0"},ref));
+  if(!S.apps.length&&!S.appsErr)box.append(h("div",{class:"empty"},"No applications yet. Only admin accounts can see them."));
+  box.append(h("ul",{class:"list"},S.apps.map(function(a){
+    return h("li",{onclick:function(){openApp(a)}},
+      h("div",null,h("div",{class:"t"},a.full_name||"Unnamed"),h("div",{class:"s"},[(a.trades||[]).join(", "),a.county].filter(Boolean).join(", "))),
+      h("span",{class:"tag "+a.status},a.status));
+  })));
+  return box;
+}
+function openApp(a){
+  var sheet=h("div",{class:"sheet"});
+  function close(){sheet.remove()}
+  var rows=[["Business",a.business_name],["Email",a.email],["Phone",a.phone],["County",a.county],["Postcode",a.postcode],["Trades",(a.trades||[]).join(", ")],["Coverage",a.coverage],["Availability",a.availability],["Experience",a.experience],["Business type",a.business_type],["Qualifications",a.qualifications],["Insurance",a.insurance],["Notes",a.notes],["Applied",a.created_at?new Date(a.created_at).toLocaleDateString("en-GB"):""]].filter(function(x){return x[1]});
+  var dl=h("dl",{class:"kv"},rows.map(function(x){return [h("dt",null,x[0]),h("dd",null,x[1])]}));
+  async function setStatus(st){
+    var res=await sb.from("subcontractor_applications").update({status:st,reviewed_at:new Date().toISOString(),reviewed_by:S.user.email}).eq("id",a.id);
+    if(res.error){say("Couldn't update: "+res.error.message,"err")}else{say("Marked "+st+".","ok");await loadApps()}
+    close();go();
+  }
+  var btns=[
+    h("button",{class:"btn",onclick:function(){setStatus("Approved")}},"Approve"),
+    h("button",{class:"btn bad",onclick:function(){setStatus("Rejected")}},"Reject"),
+    h("button",{class:"btn ghost",onclick:function(){setStatus("Pending")}},"Set to pending"),
+    h("button",{class:"btn ghost",onclick:async function(){
+      S.prospects.unshift({_id:uid(),name:a.full_name,business:a.business_name,trade:(a.trades||[]).join(", "),county:a.county,postcode:a.postcode,phone:a.phone,email:a.email,status:"New",notes:a.notes||"",source:"Website application"});
+      if(await saveProspects()){say("Added to prospects.","ok")}
+      close();go();
+    }},"Add to prospects")
+  ];
+  sheet.append(h("div",null,h("h2",null,a.full_name||"Application"),h("span",{class:"tag "+a.status},a.status),dl,h("div",{class:"row-btns"},btns,h("button",{class:"btn ghost",onclick:close},"Close"))));
+  sheet.addEventListener("click",function(e){if(e.target===sheet)close()});
+  document.body.append(sheet);
+}
+
+
+/* backup */
+function viewBackup(){
+  var file=h("input",{type:"file",accept:".json,application/json",id:"imp"});
+  var out=h("div");
+  function findArray(j){
+    if(Array.isArray(j))return j;
+    var vals=j&&typeof j==="object"?Object.values(j):[];
+    for(var i=0;i<vals.length;i++){if(Array.isArray(vals[i])&&vals[i].length&&typeof vals[i][0]==="object")return vals[i]}
+    for(var k=0;k<vals.length;k++){if(vals[k]&&typeof vals[k]==="object"&&!Array.isArray(vals[k])){var f=findArray(vals[k]);if(f)return f}}
+    return null;
+  }
+  function keyOf(r){return String(r.id||r._id||[nameOf(r),pick(r,["phone"]),pick(r,["email"])].join("|")).toLowerCase()}
+  file.addEventListener("change",async function(){
+    out.replaceChildren();
+    var f=file.files[0];if(!f)return;
+    var arr;
+    try{arr=findArray(JSON.parse(await f.text()))}catch(e){out.append(h("div",{class:"msg err"},"That file isn't valid JSON."));return}
+    if(!arr||!arr.length){out.append(h("div",{class:"msg err"},"No list of records found in that file."));return}
+    arr=arr.filter(function(r){return r&&typeof r==="object"&&!Array.isArray(r)});
+    var have={};S.prospects.forEach(function(r){have[keyOf(r)]=1});
+    var fresh=arr.filter(function(r){return !have[keyOf(r)]});
+    if(!confirm("Found "+arr.length+" records. "+fresh.length+" are new and will be added; "+(arr.length-fresh.length)+" already exist and will be skipped. Continue?"))return;
+    fresh.forEach(function(r){if(!r._id)r._id=r.id||uid()});
+    S.prospects=fresh.concat(S.prospects);
+    if(await saveProspects()){say("Imported "+fresh.length+" records.","ok");go()}
+    else{S.prospects=S.prospects.filter(function(r){return fresh.indexOf(r)<0});go()}
+  });
+  return h("div",null,
+    h("h1",null,"Backup"),
+    h("p",{class:"lead"},"You have "+S.prospects.length+" prospects saved."),
+    h("div",{class:"field"},h("label",{for:"imp"},"Import a backup file (.json)"),file),
+    out,
+    h("div",{class:"row-btns"},h("button",{class:"btn",onclick:function(){
+      var blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),prospects:S.prospects.map(function(r){var c=Object.assign({},r);return c})},null,2)],{type:"application/json"});
+      var a=h("a",{href:URL.createObjectURL(blob),download:"RiseOne-backup-"+new Date().toISOString().slice(0,10)+".json"});
+      document.body.append(a);a.click();a.remove();
+    }},"Export backup")));
+}
+
+/* boot */
+async function boot(){
+  await Promise.all([loadProspects(),loadApps()]);
+  S.tab="prospects";go();
+}
+sb.auth.onAuthStateChange(function(ev,session){
+  var u=session&&session.user||null;
+  if(!u){S.user=null;S.booted=null;S.loaded=false;showAuth();return}
+  S.user=u;
+  if(S.booted===u.id)return;
+  S.booted=u.id;
+  setTimeout(boot,0);
+});
+showAuth();
+if(location.hash&&/error_description=/.test(location.hash)){
+  var m=decodeURIComponent((location.hash.match(/error_description=([^&]+)/)||[])[1]||"").replace(/\+/g," ");
+  showAuth("Sign-in link problem: "+m+". Request a new link.");
+}
+
+/* v2: helpers, dashboard, tabs */
+document.head.append(h("style",null,".stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:8px}.stat{padding:14px 4px;border-bottom:1px solid var(--line)}.stat b{display:block;font-size:30px;line-height:1.1;color:var(--orange)}.stat span{color:var(--muted);font-size:14px}.grow{flex:1;min-width:0}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mini{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:7px 10px;font-size:13px;text-decoration:none;min-height:36px;cursor:pointer}.tags{display:flex;flex-direction:column;gap:6px;align-items:flex-end}.chips{display:flex;gap:8px;margin:10px 0}.chips .mini.on{border-color:var(--orange);color:var(--orange)}details{margin:14px 0}summary{cursor:pointer;color:var(--orange);font-weight:600}details p{color:var(--muted);font-size:14px}h2.sec{font-size:18px;margin:22px 0 4px}"));
+function norm(s){return String(s).toLowerCase().replace(/[^a-z0-9]/g,"")}
+function pick(r,keys){var m={};Object.keys(r).forEach(function(k){if(m[norm(k)]===undefined)m[norm(k)]=r[k]});for(var i=0;i<keys.length;i++){var v=m[norm(keys[i])];if(Array.isArray(v))v=v.join(", ");if(v!==undefined&&v!==null&&String(v).trim()!=="")return String(v)}return ""}
+function nameOf(r){return pick(r,["name","fullName","businessName","companyName","company","tradingName","contactName","contact","title"])||"Unnamed"}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmt(v){var p=v.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function followDate(r){var v=pick(r,["followUp","followUpDate","nextFollowUp","nextFollowUpDate","reminderDate","reminder"]);if(!v)return"";var m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+"-"+m[2]+"-"+m[3];m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);return m?m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):""}
+function isDue(r){var d=followDate(r);return !!d&&d<=iso(new Date())}
+
+var COUNTIES=["Bedfordshire","Berkshire","Bristol","Buckinghamshire","Cambridgeshire","Cheshire","City of London","Cornwall","Cumbria","Derbyshire","Devon","Dorset","Durham","East Riding of Yorkshire","East Sussex","Essex","Gloucestershire","Greater London","Greater Manchester","Hampshire","Herefordshire","Hertfordshire","Isle of Wight","Kent","Lancashire","Leicestershire","Lincolnshire","Merseyside","Norfolk","North Yorkshire","Northamptonshire","Northumberland","Nottinghamshire","Oxfordshire","Rutland","Shropshire","Somerset","South Yorkshire","Staffordshire","Suffolk","Surrey","Tyne and Wear","Warwickshire","West Midlands","West Sussex","West Yorkshire","Wiltshire","Worcestershire"];
+var ALIAS={dudley:"West Midlands",birmingham:"West Midlands",walsall:"West Midlands",sandwell:"West Midlands",solihull:"West Midlands",wolverhampton:"West Midlands",coventry:"West Midlands",london:"Greater London",manchester:"Greater Manchester",salford:"Greater Manchester",bolton:"Greater Manchester",oldham:"Greater Manchester",stockport:"Greater Manchester",tameside:"Greater Manchester",wigan:"Greater Manchester",leeds:"West Yorkshire",bradford:"West Yorkshire",wakefield:"West Yorkshire",sheffield:"South Yorkshire",liverpool:"Merseyside",wirral:"Merseyside",newcastle:"Tyne and Wear",sunderland:"Tyne and Wear",peterborough:"Cambridgeshire",poole:"Dorset",bournemouth:"Dorset",brighton:"East Sussex",hailsham:"East Sussex",guildford:"Surrey",nottingham:"Nottinghamshire",leicester:"Leicestershire",plymouth:"Devon",hull:"East Riding of Yorkshire"};
+function covered(list){var got={};list.forEach(function(r){var t=" "+pick(r,["county","area","location","city","town","address"]).toLowerCase()+" ";COUNTIES.forEach(function(c){if(t.indexOf(c.toLowerCase())>-1)got[c]=1});Object.keys(ALIAS).forEach(function(a){if(t.indexOf(" "+a)>-1)got[ALIAS[a]]=1})});return got}
+function tradeOf(r){return pick(r,["trade","trades","service","services","category","tradeType"])}
+function yes(r,keys){return /^(yes|y|true|1|registered|ready)/i.test(pick(r,keys))}
+
+function viewDash(){
+  var P=S.prospects,got=covered(P),n=Object.keys(got).length;
+  var ready=P.filter(function(r){return yes(r,["ready","readyNow"])||/ready/i.test(pick(r,["status","stage"]))}).length;
+  var portal=P.filter(function(r){return yes(r,["portal","portalRegistered","registered","portalStatus"])||/registered/i.test(pick(r,["status","stage"]))}).length;
+  var due=P.filter(isDue),cl=P.filter(function(r){return /clean/i.test(tradeOf(r))}).length,gr=P.filter(function(r){return /ground|garden|grass|landscap/i.test(tradeOf(r))}).length;
+  function st(v,l){return h("div",{class:"stat"},h("b",null,v),h("span",null,l))}
+  var miss=COUNTIES.filter(function(c){return !got[c]});
+  return h("div",null,h("h1",null,"Dashboard"),h("p",{class:"lead"},"Your subcontractor prospects at a glance."),
+    h("div",{class:"stats"},st(P.length,"Total prospects"),st(ready,"Ready now"),st(portal,"Portal registered"),st(due.length,"Follow-ups due"),st(n+"/48","Counties covered"),st(cl+" / "+gr,"Cleaners / groundsmen")),
+    h("details",null,h("summary",null,"Counties not covered yet ("+miss.length+")"),h("p",null,miss.join(", "))),
+    due.length?h("h2",{class:"sec"},"Follow-ups due"):null,
+    due.length?h("ul",{class:"list"},due.map(function(r){return h("li",{onclick:function(){editRecord(r,false)}},h("div",null,h("div",{class:"t"},nameOf(r)),h("div",{class:"s"},"Due "+fmt(followDate(r)))))})):null);
+}
+function shell(content){
+  var tabs=[["dash","Home"],["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
+  var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
+  var nv=h("nav",null,tabs.map(function(t){return h("button",{class:S.tab===t[0]?"on":"",onclick:function(){S.tab=t[0];S.q="";go()}},t[1])}));
+  var fl=S.flash?h("div",{class:"msg "+S.flash.kind},S.flash.text):null;S.flash=null;
+  root.replaceChildren(hd,h("main",null,fl,content),nv);
+}
+function go(){
+  if(S.tab==="dash")return shell(viewDash());
+  if(S.tab==="prospects")return shell(viewProspects());
+  if(S.tab==="apps")return shell(viewApps());
+  shell(viewBackup());
+}
+async function boot(){await Promise.all([loadProspects(),loadApps()]);S.tab="dash";go()}
+
+/* v2: prospects list with WhatsApp, call and follow-ups */
+function waLink(r){
+  var d=pick(r,["whatsapp","mobile","phone","telephone","tel"]).replace(/[^0-9+]/g,"").replace(/^\+/,"");
+  if(!d)return"";if(d.indexOf("00")===0)d=d.slice(2);if(d.charAt(0)==="0")d="44"+d.slice(1);
+  var n=nameOf(r).split(" ")[0];
+  return "https://wa.me/"+d+"?text="+encodeURIComponent("Hi "+n+", it's Rise One Maintenance. We have subcontract work coming up and would like to talk. Are you available?");
+}
+function addWorkdays(n){var d=new Date();while(n>0){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return iso(d)}
+function setFollow(r){
+  var sheet=h("div",{class:"sheet"}),close=function(){sheet.remove()};
+  async function save(v){r.followUp=v;if(await saveProspects()){close();say(v?"Follow-up set for "+fmt(v)+".":"Follow-up cleared.","ok");go()}}
+  var date=h("input",{type:"date",value:followDate(r)});
+  var btns=[2,5,10].map(function(n){return h("button",{class:"btn ghost",onclick:function(){save(addWorkdays(n))}},"In "+n+" working days")});
+  sheet.append(h("div",null,h("h2",null,"Follow-up: "+nameOf(r)),h("div",{class:"row-btns",style:"margin-top:0"},btns),
+    h("div",{class:"field",style:"margin-top:14px"},h("label",null,"Or pick a date"),date),
+    h("div",{class:"row-btns"},h("button",{class:"btn",onclick:function(){if(date.value)save(date.value)}},"Save date"),h("button",{class:"btn ghost",onclick:function(){save("")}},"Clear"),h("button",{class:"btn ghost",onclick:close},"Cancel"))));
+  sheet.addEventListener("click",function(e){if(e.target===sheet)close()});
+  document.body.append(sheet);
+}
+
+function prow(r){
+  var st=statusOf(r),fd=followDate(r),wa=waLink(r),ph=pick(r,["phone","mobile","telephone","tel"]);
+  var stop=function(e){e.stopPropagation()};
+  return h("li",{onclick:function(){editRecord(r,false)}},
+    h("div",{class:"grow"},h("div",{class:"t"},nameOf(r)),h("div",{class:"s"},subOf(r)||ph||" "),
+      h("div",{class:"acts"},
+        wa?h("a",{class:"mini",href:wa,target:"_blank",rel:"noopener",onclick:stop},"WhatsApp"):null,
+        ph?h("a",{class:"mini",href:"tel:"+ph.replace(/[^0-9+]/g,""),onclick:stop},"Call"):null,
+        h("button",{class:"mini",onclick:function(e){e.stopPropagation();setFollow(r)}},fd?"Follow-up "+fmt(fd):"Set follow-up"))),
+    h("div",{class:"tags"},st?h("span",{class:"tag "+st},st):null,isDue(r)?h("span",{class:"tag Pending"},"Due"):null));
+}
+function viewProspects(){
+  var list=h("div"),f=S.f||"all",dueN=S.prospects.filter(isDue).length;
+  function draw(){
+    var q=S.q.trim().toLowerCase();
+    var rows=S.prospects.filter(function(r){return(!q||JSON.stringify(r).toLowerCase().indexOf(q)>-1)&&(f!=="due"||isDue(r))});
+    list.replaceChildren(rows.length?h("ul",{class:"list"},rows.map(prow)):h("div",{class:"empty"},S.prospects.length?"Nothing matches.":"No prospects yet. Add one, or import your register in the Backup tab."));
+  }
+  draw();
+  function chip(k,l){return h("button",{class:"mini"+(f===k?" on":""),onclick:function(){S.f=k;go()}},l)}
+  return h("div",null,h("h1",null,"Prospects"),h("p",{class:"lead"},S.prospects.length+" saved"),
+    dueN?h("div",{class:"msg"},dueN+" follow-up"+(dueN>1?"s":"")+" due"):null,
+    h("div",{class:"tools"},
+      h("input",{type:"search",placeholder:"Search name, trade, county",value:S.q,"aria-label":"Search prospects",oninput:function(e){S.q=e.target.value;draw()}}),
+      h("button",{class:"btn",onclick:function(){editRecord({_id:uid(),name:"",trade:"",county:"",phone:"",email:"",status:"New",followUp:"",notes:""},true)}},"Add")),
+    h("div",{class:"chips"},chip("all","All"),chip("due","Due now")),list);
+}
+
+/* v2: backup, JSON + Excel + CSV import */
+function findArray(j){
+  if(Array.isArray(j))return j;
+  var v=j&&typeof j==="object"?Object.values(j):[];
+  for(var i=0;i<v.length;i++){if(Array.isArray(v[i])&&v[i].length&&typeof v[i][0]==="object")return v[i]}
+  for(var k=0;k<v.length;k++){if(v[k]&&typeof v[k]==="object"&&!Array.isArray(v[k])){var f=findArray(v[k]);if(f)return f}}
+  return null;
+}
+function keyOf(r){return String(pick(r,["id","_id","prospectId","ref"])||[nameOf(r),pick(r,["phone","mobile","telephone"]),pick(r,["email"])].join("|")).toLowerCase()}
+async function readRecords(f){
+  if(/\.json$/i.test(f.name))return findArray(JSON.parse(await f.text()));
+  if(!window.XLSX)throw new Error("The Excel reader didn't load. Check your connection, or use a .json backup.");
+  var wb=XLSX.read(await f.arrayBuffer(),{type:"array"}),out=[];
+  wb.SheetNames.forEach(function(sn){XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:""}).forEach(function(r){if(Object.values(r).some(function(x){return String(x).trim()!==""}))out.push(r)})});
+  return out;
+}
+function viewBackup(){
+  var file=h("input",{type:"file",accept:".json,.csv,.xlsx,.xls",id:"imp"}),out=h("div");
+  file.addEventListener("change",async function(){
+    out.replaceChildren();var f=file.files[0];if(!f)return;
+    var arr;
+    try{arr=await readRecords(f)}catch(e){out.append(h("div",{class:"msg err"},"Couldn't read that file: "+e.message));return}
+    arr=(arr||[]).filter(function(r){return r&&typeof r==="object"&&!Array.isArray(r)});
+    if(!arr.length){out.append(h("div",{class:"msg err"},"No records found in that file."));return}
+    var have={};S.prospects.forEach(function(r){have[keyOf(r)]=1});
+    var fresh=arr.filter(function(r){if(have[keyOf(r)])return false;have[keyOf(r)]=1;return true});
+    if(!confirm("Found "+arr.length+" records. "+fresh.length+" are new and will be added; "+(arr.length-fresh.length)+" duplicates will be skipped. Continue?"))return;
+    fresh.forEach(function(r){if(!r._id)r._id=r.id||uid()});
+    S.prospects=fresh.concat(S.prospects);
+    if(await saveProspects()){say("Imported "+fresh.length+" records.","ok");go()}
+    else{S.prospects=S.prospects.filter(function(r){return fresh.indexOf(r)<0});go()}
+  });
+  return h("div",null,h("h1",null,"Backup"),h("p",{class:"lead"},"You have "+S.prospects.length+" prospects saved."),
+    h("div",{class:"field"},h("label",{for:"imp"},"Import a register or backup (.xlsx, .csv or .json)"),file),out,
+    h("div",{class:"row-btns"},h("button",{class:"btn",onclick:function(){
+      var blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),prospects:S.prospects},null,2)],{type:"application/json"});
+      var a=h("a",{href:URL.createObjectURL(blob),download:"RiseOne-backup-"+iso(new Date())+".json"});
+      document.body.append(a);a.click();a.remove();
+    }},"Export backup")));
+}
+
+</script>
+</body>
+</html>
