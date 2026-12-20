@@ -190,7 +190,14 @@ function editRecord(rec,isNew){
     if(Array.isArray(v)&&v.some(function(x){return x!==null&&typeof x==="object"}))return null;
     var txt=Array.isArray(v)?v.join(", "):(v==null?"":String(v));
     var long=txt.length>60||/note|comment|desc/i.test(k);
-    el=long?h("textarea",{id:"f_"+k},txt):h("input",{id:"f_"+k,value:txt});
+    if(k.toLowerCase()==="county"){
+      var options=[h("option",{value:""},"Select a county")].concat(COUNTIES.map(function(c){return h("option",{value:c},c)}));
+      if(txt&&COUNTIES.indexOf(txt)===-1)options.push(h("option",{value:txt},"Existing value: "+txt));
+      el=h("select",{id:"f_"+k},options);
+      el.value=txt;
+    }else{
+      el=long?h("textarea",{id:"f_"+k},txt):h("input",{id:"f_"+k,value:txt});
+    }
     inputs[k]={el:el,orig:v};
     return h("div",{class:"field"},h("label",{for:"f_"+k},k),el);
   });
