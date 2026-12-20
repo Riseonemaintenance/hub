@@ -67,10 +67,11 @@ nav button.on{color:var(--text);border-top-color:var(--orange)}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 var SB_URL="https://comwteihokgljgbozrkk.supabase.co";
+var ADMIN_EMAIL="riseonemaintenance@proton.me";
 var SB_KEY="sb_publishable_B0nSJI4LAAbkkU0R3TTZag_ZH_6-cD3";
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
 var root=document.getElementById("root");
-var S={user:null,tab:"prospects",prospects:[],loaded:false,apps:[],appsErr:"",q:"",flash:null,booted:null};
+var S={user:null,tab:"prospects",prospects:[],loaded:false,apps:[],appsErr:"",q:"",flash:null,booted:null,rejectingUnauthorized:false};
 
 function h(tag,a){
   var e=document.createElement(tag),k,v,kids=Array.prototype.slice.call(arguments,2);
@@ -127,13 +128,13 @@ async function loadApps(){
 
 /* ---------- screens ---------- */
 function showAuth(note){
-  var email=h("input",{type:"email",id:"em",autocomplete:"email",inputmode:"email",required:true,placeholder:"you@example.com"});
+  var email=h("input",{type:"email",id:"em",autocomplete:"email",value:ADMIN_EMAIL,readonly:true});
   var btn=h("button",{class:"btn",type:"submit"},"Email me a sign-in link");
   var out=h("div");
   if(note)out.append(h("div",{class:"msg err"},note));
   var form=h("form",{onsubmit:async function(ev){
     ev.preventDefault();btn.disabled=true;out.replaceChildren();
-    var res=await sb.auth.signInWithOtp({email:email.value.trim(),options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+    var res=await sb.auth.signInWithOtp({email:ADMIN_EMAIL,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});
     btn.disabled=false;
     if(res.error)out.append(h("div",{class:"msg err"},"Couldn't send the link: "+res.error.message));
     else out.append(h("div",{class:"msg ok"},"Link sent. Open it in this browser to sign in. Check spam if it doesn't arrive."));
@@ -307,7 +308,20 @@ async function boot(){
 }
 sb.auth.onAuthStateChange(function(ev,session){
   var u=session&&session.user||null;
-  if(!u){S.user=null;S.booted=null;S.loaded=false;showAuth();return}
+  if(!u){S.user=null;S.booted=null;S.loaded=false;S.prospects=[];S.apps=[];S.appsErr="";showAuth();return}
+  if(String(u.email||"").trim().toLowerCase()!==ADMIN_EMAIL){
+    S.user=null;S.booted=null;S.loaded=false;S.prospects=[];S.apps=[];S.appsErr="";
+    showAuth("This account isn't authorized for the Subcontractor Hub. Signing it out.");
+    if(!S.rejectingUnauthorized){
+      S.rejectingUnauthorized=true;
+      setTimeout(async function(){
+        var res=await sb.auth.signOut();
+        S.rejectingUnauthorized=false;
+        if(res.error)showAuth("Couldn't sign out the unauthorized account: "+res.error.message);
+      },0);
+    }
+    return;
+  }
   S.user=u;
   if(S.booted===u.id)return;
   S.booted=u.id;
