@@ -187,7 +187,7 @@ function go(){
 
 /* subcontractor recruitment channels */
 function viewRecruitment(){
-  var rows=S.prospects.filter(function(r){return /subcontractor recruitment channel/i.test(pick(r,["prospectType"]));});
+  var rows=S.prospects.filter(function(r){return /subcontractor recruitment (channel|prospect)/i.test(pick(r,["prospectType"]));});
   var wrap=h("div",null,
     h("h1",null,"Subcontractor recruitment"),
     h("p",{class:"lead"},"National and regional organisations with public subcontractor registration routes. These are recruitment channels, not workers already onboarded by RiseOne."),
@@ -523,7 +523,7 @@ function viewCornwall(){
   );
 }
 function shell(content){
-  var tabs=[["dash","Home"],["cornwall","Cornwall"],["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
+  var tabs=[["dash","Home"],["cornwall","Cornwall"],["recruitment","Recruit"],["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
   var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
   var nv=h("nav",null,tabs.map(function(t){return h("button",{class:S.tab===t[0]?"on":"",onclick:function(){S.tab=t[0];S.q="";go()}},t[1])}));
   var fl=S.flash?h("div",{class:"msg "+S.flash.kind},S.flash.text):null;S.flash=null;
@@ -532,6 +532,7 @@ function shell(content){
 function go(){
   if(S.tab==="dash")return shell(viewDash());
   if(S.tab==="cornwall")return shell(viewCornwall());
+  if(S.tab==="recruitment")return shell(viewRecruitment());
   if(S.tab==="prospects")return shell(viewProspects());
   if(S.tab==="apps")return shell(viewApps());
   shell(viewBackup());
