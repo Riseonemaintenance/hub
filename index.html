@@ -64,7 +64,37 @@ nav button.on{color:var(--text);border-top-color:var(--orange)}
 </head>
 <body>
 <div id="root"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js">
+function viewTenders(){
+  var box=h("div",null,
+    h("h1",null,"Live contract pipeline"),
+    h("p",{class:"lead"},S.tenders.length+" opportunities saved. Check every buyer document and eligibility requirement before deciding to bid."),
+    S.tendersErr?h("div",{class:"msg err"},"Couldn't load tenders: "+S.tendersErr):null,
+    h("p",{class:"s","aria-live":"polite"},S.realtimeStatus+(S.lastRefresh?" · Last updated "+S.lastRefresh.toLocaleTimeString("en-GB"):""))
+  );
+  var ref=h("button",{class:"btn ghost",onclick:async function(){ref.disabled=true;ref.textContent="Refreshing…";await refreshData(true);ref.disabled=false;ref.textContent="Refresh now";}},"Refresh now");
+  box.append(h("div",{class:"row-btns",style:"margin-top:0"},ref));
+  if(!S.tenders.length&&!S.tendersErr)box.append(h("div",{class:"empty"},"No contract opportunities saved yet."));
+  box.append(h("ul",{class:"list"},S.tenders.map(function(t){
+    var deadline=t.deadline?new Date(t.deadline).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"No deadline recorded";
+    var amount=typeof t.value==="number"?new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:0}).format(t.value):"Value not stated";
+    return h("li",{style:"cursor:default"},
+      h("div",{class:"grow"},
+        h("div",{class:"t"},t.title||"Untitled opportunity"),
+        h("div",{class:"s"},[t.buyer,t.region].filter(Boolean).join(" · ")),
+        h("div",{class:"s"},amount+" · Deadline: "+deadline),
+        h("div",{class:"s"},"Fit score: "+(t.fit_score==null?"Not scored":t.fit_score)+"/10 · "+(t.status||"New")),
+        t.notes?h("div",{class:"s"},t.notes):null,
+        t.url?h("div",{class:"acts"},h("a",{class:"mini",href:t.url,target:"_blank",rel:"noopener"},"Open tender notice")):null
+      ),
+      h("span",{class:"tag "+(t.status==="Won"?"Approved":"Pending")},t.status||"New")
+    );
+  })));
+  box.append(h("div",{class:"msg"},"RiseOne bid rule: only proceed where verified subcontractor capacity, buyer eligibility, insurance, cash flow and a positive margin are all confirmed. No tender is marked won unless the buyer awards it."));
+  return box;
+}
+
+</script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 var SB_URL="https://comwteihokgljgbozrkk.supabase.co";
@@ -72,7 +102,7 @@ var ADMIN_EMAIL="riseonemaintenance@proton.me";
 var SB_KEY="sb_publishable_B0nSJI4LAAbkkU0R3TTZag_ZH_6-cD3";
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
 var root=document.getElementById("root");
-var S={user:null,tab:"prospects",prospects:[],loaded:false,apps:[],appsErr:"",q:"",flash:null,booted:null,rejectingUnauthorized:false,realtime:null,realtimeStatus:"Connecting",lastRefresh:null,refreshing:false,changeTimer:null};
+var S={user:null,tab:"prospects",prospects:[],loaded:false,apps:[],appsErr:"",tenders:[],tendersErr:"",q:"",flash:null,booted:null,rejectingUnauthorized:false,realtime:null,realtimeStatus:"Connecting",lastRefresh:null,refreshing:false,changeTimer:null};
 
 function h(tag,a){
   var e=document.createElement(tag),k,v,kids=Array.prototype.slice.call(arguments,2);
@@ -125,10 +155,15 @@ async function loadApps(){
   if(res.error){S.appsErr=res.error.message;return false}
   S.apps=res.data||[];S.appsErr="";return true;
 }
+async function loadTenders(){
+  var res=await sb.from("tenders").select("id,source,title,description,buyer,value,deadline,published,cpv,region,url,fit_score,status,notes").order("deadline",{ascending:true,nullsFirst:false});
+  if(res.error){S.tendersErr=res.error.message;return false}
+  S.tenders=res.data||[];S.tendersErr="";return true;
+}
 async function refreshData(showMessage){
   if(S.refreshing)return;
   S.refreshing=true;
-  var results=await Promise.all([loadApps(),loadProspects()]);
+  var results=await Promise.all([loadApps(),loadProspects(),loadTenders()]);
   S.lastRefresh=new Date();S.refreshing=false;
   if(showMessage){var ok=results.every(Boolean);say(ok?"Updated just now.":(S.appsErr||"Some data could not be refreshed."),ok?"ok":"err");}
   if(S.user)go();
@@ -179,6 +214,7 @@ function shell(content){
 
 function go(){
   if(S.tab==="recruitment")return shell(viewRecruitment());
+  if(S.tab==="contracts")return shell(viewTenders());
   if(S.tab==="prospects")return shell(viewProspects());
   if(S.tab==="apps")return shell(viewApps());
   shell(viewBackup());
@@ -192,7 +228,7 @@ function viewRecruitment(){
     h("h1",null,"Subcontractor recruitment"),
     h("p",{class:"lead"},"National and regional organisations with public subcontractor registration routes. These are recruitment channels, not workers already onboarded by RiseOne."),
     h("div",{class:"msg"},"Action: invite tradespeople to apply through RiseOne's public portal. Verify UTR, ID, self-employment, Public Liability Insurance, trade qualifications and availability before marking anyone ready."),
-    h("div",{class:"msg ok"},rows.length+" recruitment channels in the register."),
+    h("div",{class:"msg ok"},rows.length+" recruitment leads and channels in the register."),
     h("ul",{class:"list"},rows.map(function(r){
       var url=pick(r,["sourceUrl","website","url"]);
       return h("li",null,
@@ -523,7 +559,7 @@ function viewCornwall(){
   );
 }
 function shell(content){
-  var tabs=[["dash","Home"],["cornwall","Cornwall"],["recruitment","Recruit"],["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
+  var tabs=[["dash","Home"],["cornwall","Cornwall"],["recruitment","Recruit"],["contracts","Contracts"],["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
   var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
   var nv=h("nav",null,tabs.map(function(t){return h("button",{class:S.tab===t[0]?"on":"",onclick:function(){S.tab=t[0];S.q="";go()}},t[1])}));
   var fl=S.flash?h("div",{class:"msg "+S.flash.kind},S.flash.text):null;S.flash=null;
@@ -537,7 +573,7 @@ function go(){
   if(S.tab==="apps")return shell(viewApps());
   shell(viewBackup());
 }
-async function boot(){await Promise.all([loadProspects(),loadApps()]);S.lastRefresh=new Date();subscribeRealtime();S.tab="dash";go()}
+async function boot(){await Promise.all([loadProspects(),loadApps(),loadTenders()]);S.lastRefresh=new Date();subscribeRealtime();S.tab="dash";go()}
 
 /* v2: prospects list with WhatsApp, call and follow-ups */
 function waLink(r){
