@@ -3,7 +3,9 @@
  "use strict";
  if(!window.S||!window.sb||!window.h)return;
  var baseGo=window.go, baseShell=window.shell;
- var sectors=["All sectors","Cleaning","Plumbing","Gas & Heating","Electrical","Carpentry","Decorating","Roofing","Drainage","Building & General Maintenance","Grounds Maintenance","Fire Safety","Water Hygiene","HVAC","Pest Control","Waste Management","Caravan & Static Home Parks","Other"];
+ var activeSectors=["All sectors","Cleaning","Plumbing","Gas & Heating","Electrical","Carpentry","Decorating","Roofing","Drainage","Building & General Maintenance","Grounds Maintenance","HVAC","Waste Management","Caravan & Static Home Parks","Other"];
+ var potentialSectors=["Potential specialist — Fire Safety (subcontractor-led)","Potential specialist — Water Hygiene (subcontractor-led)","Potential specialist — Pest Control (subcontractor-led)"];
+ var sectors=activeSectors.concat(potentialSectors);
  var style=document.createElement("style");
  style.textContent=".ob-page{max-width:1000px;margin:0 auto;padding:8px 0 110px}.ob-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.ob-filters input,.ob-filters select,.ob-form input,.ob-form select,.ob-form textarea{width:100%;min-height:44px;padding:10px;background:#25282c;color:#f5f2ed;border:1px solid #3a3e44;border-radius:6px}.ob-grid{display:grid;gap:9px}.ob-card,.ob-panel{background:#25282c;border:1px solid #3a3e44;border-radius:8px;padding:13px}.ob-card h3{font-size:16px;margin:0 0 5px}.ob-meta{font-size:13px;color:#a4a9b0;margin:5px 0}.ob-tag{display:inline-block;border:1px solid #f59e0b;border-radius:20px;padding:3px 8px;font-size:11px;margin:2px}.ob-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.ob-stat{background:#25282c;padding:10px;border:1px solid #3a3e44;border-radius:7px}.ob-stat b{display:block;font-size:22px;color:#f59e0b}.ob-stat span{font-size:11px;color:#a4a9b0}.ob-form{display:grid;gap:10px;margin:12px 0}.ob-form label{display:block;font-size:13px;color:#a4a9b0}.ob-form label span{display:block;margin-bottom:4px}.ob-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.ob-btn{border:0;border-radius:6px;padding:10px 13px;background:#f59e0b;color:#1b1d20;font-weight:700;min-height:40px;cursor:pointer}.ob-btn.alt{background:transparent;border:1px solid #59606a;color:#f5f2ed}.ob-empty{padding:20px;text-align:center;color:#a4a9b0;background:#25282c;border-radius:8px}@media(max-width:540px){.ob-filters{grid-template-columns:1fr}.ob-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}";
  document.head.append(style);
@@ -59,7 +61,7 @@
   var client=el("input",{placeholder:"Customer / site / managing agent name"});
   var contact=el("input",{placeholder:"Contact name and phone / email"});
   var title=el("input",{placeholder:"Problem and required work"});
-  var trade=select(sectors.slice(1));
+  var trade=select(activeSectors.slice(1));
   var location=el("input",{placeholder:"Full site address / postcode"});
   var urgencySel=select(["Routine","Priority","Urgent","Emergency"]);
   var due=el("input",{type:"datetime-local"});
