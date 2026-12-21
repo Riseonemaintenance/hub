@@ -36,7 +36,7 @@
    var found=rows.filter(function(r){
     var text=[r.name,r.business_name,r.contact,r.phone,r.email,r.title,r.notes,r.trade,r.trades,r.service,r.services,r.sector,r.source].join(" ").toLowerCase();
     var tr=tradeOf(r).toLowerCase();
-    var sectorOK=sector==="All sectors"||(sector==="Cleaning"?/clean/.test(tr):tr.indexOf(sector.toLowerCase())>-1);
+    var sectorOK=sector==="All sectors"||(sector.indexOf("Potential specialist")===0?(sector.indexOf("Fire Safety")>-1?/fire/.test(tr):sector.indexOf("Water Hygiene")>-1?(/water.?hygiene|legionella/.test(tr)): /pest/.test(tr)):sector==="Cleaning"?/clean/.test(tr):tr.indexOf(sector.toLowerCase())>-1);
     var statusText=String(r.status||r.stage||"New");
     return (!q||text.indexOf(q)>-1)&&sectorOK&&(!area||norm(areaOf(r)).indexOf(area)>-1)&& (stage==="All statuses"||norm(statusText)===norm(stage));
    });
