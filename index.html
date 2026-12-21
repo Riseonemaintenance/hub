@@ -473,6 +473,7 @@ function prow(r){
     h("div",{class:"grow"},h("div",{class:"t"},nameOf(r)),h("div",{class:"s"},subOf(r)||ph||" "),
       h("div",{class:"acts"},
         wa?h("a",{class:"mini",href:wa,target:"_blank",rel:"noopener",onclick:stop},"WhatsApp"):null,
+        pick(r,["email"])?h("a",{class:"mini",href:"mailto:"+encodeURIComponent(pick(r,["email"]))+"?subject="+encodeURIComponent("RiseOne Maintenance – subcontractor opportunity")+"&body="+encodeURIComponent("Hello "+nameOf(r)+",\n\nRiseOne Maintenance is expanding its UK subcontractor network across property maintenance and related trades. We would like to invite your company to register interest in potential subcontract opportunities.\n\nPlease apply through our website: https://riseonemaintenance.com/portal\n\nPlease include your trades, coverage, availability, social-housing experience or willingness, and relevant qualifications/insurance details. Registration does not guarantee work; all credentials and suitability are checked before any deployment.\n\nIf this is not relevant or you do not wish to receive further invitations, please reply and we will update our records.\n\nRegards,\nRiseOne Maintenance"),onclick:stop},"Email invite"):null,
         ph?h("a",{class:"mini",href:"tel:"+ph.replace(/[^0-9+]/g,""),onclick:stop},"Call"):null,
         h("button",{class:"mini",onclick:function(e){e.stopPropagation();setFollow(r)}},fd?"Follow-up "+fmt(fd):"Set follow-up"))),
     h("div",{class:"tags"},st?h("span",{class:"tag "+st},st):null,isDue(r)?h("span",{class:"tag Pending"},"Due"):null));
