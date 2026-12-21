@@ -71,7 +71,7 @@ var ADMIN_EMAIL="riseonemaintenance@proton.me";
 var SB_KEY="sb_publishable_B0nSJI4LAAbkkU0R3TTZag_ZH_6-cD3";
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
 var root=document.getElementById("root");
-var S={user:null,tab:"prospects",prospects:[],loaded:false,apps:[],appsErr:"",q:"",flash:null,booted:null,rejectingUnauthorized:false};
+var S={user:null,tab:"prospects",prospects:[],loaded:false,apps:[],appsErr:"",q:"",flash:null,booted:null,rejectingUnauthorized:false,realtime:null,realtimeStatus:"Connecting",lastRefresh:null,refreshing:false,changeTimer:null};
 
 function h(tag,a){
   var e=document.createElement(tag),k,v,kids=Array.prototype.slice.call(arguments,2);
@@ -121,8 +121,34 @@ async function saveProspects(){
 }
 async function loadApps(){
   var res=await sb.from("subcontractor_applications").select("*").order("created_at",{ascending:false});
-  if(res.error){S.apps=[];S.appsErr=res.error.message;return}
-  S.apps=res.data||[];S.appsErr="";
+  if(res.error){S.appsErr=res.error.message;return false}
+  S.apps=res.data||[];S.appsErr="";return true;
+}
+async function refreshData(showMessage){
+  if(S.refreshing)return;
+  S.refreshing=true;
+  var results=await Promise.all([loadApps(),loadProspects()]);
+  S.lastRefresh=new Date();S.refreshing=false;
+  if(showMessage){var ok=results.every(Boolean);say(ok?"Updated just now.":(S.appsErr||"Some data could not be refreshed."),ok?"ok":"err");}
+  if(S.user)go();
+}
+function subscribeRealtime(){
+  if(S.realtime){sb.removeChannel(S.realtime);S.realtime=null;}
+  if(!S.user)return;
+  S.realtimeStatus="Connecting";
+  S.realtime=sb.channel("riseone-admin-live-"+S.user.id)
+    .on("postgres_changes",{event:"*",schema:"public",table:"subcontractor_applications"},function(){
+      if(S.changeTimer)clearTimeout(S.changeTimer);
+      S.changeTimer=setTimeout(async function(){await loadApps();S.lastRefresh=new Date();if(S.tab==="apps"&&S.user)go();},350);
+    })
+    .on("postgres_changes",{event:"*",schema:"public",table:"riseone_data",filter:"owner_id=eq."+S.user.id},function(){
+      if(S.changeTimer)clearTimeout(S.changeTimer);
+      S.changeTimer=setTimeout(async function(){await loadProspects();S.lastRefresh=new Date();if((S.tab==="prospects"||S.tab==="dash")&&S.user)go();},350);
+    })
+    .subscribe(function(status){
+      S.realtimeStatus=status==="SUBSCRIBED"?"Live updates on":(status==="CHANNEL_ERROR"||status==="TIMED_OUT"?"Reconnecting":status);
+      if(S.user&&S.tab==="apps")go();
+    });
 }
 
 
@@ -243,9 +269,9 @@ function editRecord(rec,isNew){
 
 /* applications */
 function viewApps(){
-  var box=h("div",null,h("h1",null,"Applications"),h("p",{class:"lead"},"Subcontractors who registered on the website."));
+  var box=h("div",null,h("h1",null,"Applications"),h("p",{class:"lead"},"Subcontractors who registered on the website."),h("p",{class:"s","aria-live":"polite"},S.realtimeStatus+(S.lastRefresh?" · Last updated "+S.lastRefresh.toLocaleTimeString("en-GB"):"")));
   if(S.appsErr)box.append(h("div",{class:"msg err"},"Couldn't load applications: "+S.appsErr));
-  var ref=h("button",{class:"btn ghost",onclick:async function(){await loadApps();go()}},"Refresh");
+  var ref=h("button",{class:"btn ghost",onclick:async function(){ref.disabled=true;ref.textContent="Refreshing…";await refreshData(true);ref.disabled=false;ref.textContent="Refresh now";}},"Refresh now");
   box.append(h("div",{class:"row-btns",style:"margin-top:0"},ref));
   if(!S.apps.length&&!S.appsErr)box.append(h("div",{class:"empty"},"No applications yet. Only admin accounts can see them."));
   box.append(h("ul",{class:"list"},S.apps.map(function(a){
@@ -327,7 +353,7 @@ async function boot(){
 }
 sb.auth.onAuthStateChange(function(ev,session){
   var u=session&&session.user||null;
-  if(!u){S.user=null;S.booted=null;S.loaded=false;S.prospects=[];S.apps=[];S.appsErr="";showAuth();return}
+  if(!u){if(S.realtime){sb.removeChannel(S.realtime);S.realtime=null;}if(S.changeTimer)clearTimeout(S.changeTimer);S.user=null;S.booted=null;S.loaded=false;S.prospects=[];S.apps=[];S.appsErr="";S.realtimeStatus="Disconnected";showAuth();return}
   if(String(u.email||"").trim().toLowerCase()!==ADMIN_EMAIL){
     S.user=null;S.booted=null;S.loaded=false;S.prospects=[];S.apps=[];S.appsErr="";
     showAuth("This account isn't authorized for the Subcontractor Hub. Signing it out.");
@@ -401,7 +427,7 @@ function go(){
   if(S.tab==="apps")return shell(viewApps());
   shell(viewBackup());
 }
-async function boot(){await Promise.all([loadProspects(),loadApps()]);S.tab="dash";go()}
+async function boot(){await Promise.all([loadProspects(),loadApps()]);S.lastRefresh=new Date();subscribeRealtime();S.tab="dash";go()}
 
 /* v2: prospects list with WhatsApp, call and follow-ups */
 function waLink(r){
