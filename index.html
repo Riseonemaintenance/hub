@@ -111,7 +111,7 @@ async function loadProspects(){
   if(res.error){S.loaded=false;say("Couldn't load your prospects: "+res.error.message,"err");return}
   var p=res.data&&Array.isArray(res.data.payload)?res.data.payload:[];
   S.prospects=p.map(function(r){if(!r._id)r._id=r.id||uid();return r});
-  S.loaded=true;
+  S.loaded=true;return true;
 }
 async function saveProspects(){
   if(!S.loaded){say("Prospects haven't loaded, so nothing was saved. Reload and try again.","err");return false}
