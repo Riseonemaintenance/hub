@@ -69,6 +69,6 @@
   function view(){return render()}
   window.shell=function(content){baseShell(content);var nav=document.querySelector("nav");if(nav&&!nav.querySelector("[data-wa-tab]")){var b=el("button",{"data-wa-tab":"1",class:S.tab==="work"?"on":""},"Work");b.onclick=function(){S.tab="work";window.go()};nav.append(b)}};
   window.go=function(){if(S.tab==="work"){window.shell(view());return}baseGo()};
-  sb.auth.onAuthStateChange(function(event,session){if(session&&session.user&&String(session.user.email||"").toLowerCase()==="riseonemaintenance@proton.me"){load().then(function(){if(S.tab==="work")render()})}});
+  sb.auth.onAuthStateChange(function(event,session){if(session&&session.user&&String(session.user.email||"").toLowerCase()==="riseonemaintenance@proton.me"){load().then(function(){if(S.tab==="work")window.go()})}});
   load();
 })();
