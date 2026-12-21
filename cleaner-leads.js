@@ -45,7 +45,7 @@
   function render(){
     var root=el("section",{class:"cl-page"});
     var all=rows(),q="",county="";
-    var available=all.filter(function(r){return /available|yes|capacity confirmed/i.test(norm(r.availabilityStatus||r.cleanerAvailability||"")) && !/unconfirmed|not confirmed/i.test(norm(r.availabilityStatus||r.cleanerAvailability||""))}).length;
+    var available=all.filter(function(r){return norm(r.cleanerAvailability)==="available now"}).length;
     var head=el("div",{class:"cl-head"},el("div",{},el("h1",{},"Cleaner coverage & availability"),el("p",{class:"cl-muted"},"Business enquiries only: confirm their service scope, locations and current capacity. These contacts are not approved RiseOne subcontractors.")));
     var stats=el("div",{class:"cl-stats"},el("div",{class:"cl-stat"},el("b",{},String(all.length)),el("span",{},"Business contacts")),el("div",{class:"cl-stat"},el("b",{},String(all.filter(function(r){return !!r.phone}).length)),el("span",{},"With phone number")),el("div",{class:"cl-stat"},el("b",{},String(available)),el("span",{},"Availability confirmed")));
     var note=el("div",{class:"cl-note"},"Enquiry only — ask what areas they cover, which cleaning services they offer and whether they currently have spare cleaner capacity. Do not treat a franchise listing as evidence that they are willing to subcontract.");
@@ -65,7 +65,7 @@
         var details=el("p",{class:"cl-muted"},[r.contact,r.location,r.county].filter(Boolean).join(" · "));
         var phone=el("p",{class:"cl-phone"},r.phone||"No phone number recorded");
         var service=el("p",{class:"cl-muted"},"Listed scope: "+(r.trade||"Confirm directly"));
-        var state=el("p",{class:"cl-state"},"Availability: "+(r.cleanerAvailability||r.availabilityStatus||"Not yet asked")+" · Areas confirmed: "+(r.coverageConfirmed||"Not yet asked")+" · Capacity: "+(r.cleanerCapacity||"Not yet asked"));
+        var state=el("p",{class:"cl-state"},"Availability: "+(r.cleanerAvailability||(String(r.availabilityStatus||"").indexOf("Unconfirmed")===0?"Not yet asked":r.availabilityStatus)||"Not yet asked")+" · Areas confirmed: "+(r.coverageConfirmed||"Not yet asked")+" · Capacity: "+(r.cleanerCapacity||"Not yet asked"));
         var actions=el("div",{class:"cl-actions"});
         if(r.phone){actions.append(el("a",{class:"cl-btn",href:"tel:"+String(r.phone).replace(/[^0-9+]/g,"")},"Call"));if(mobile(r.phone)){var msg="Hello, I'm contacting you from RiseOne Maintenance. Could you tell me which areas and postcodes you cover, what types of cleaning you undertake, and whether you currently have cleaners available for additional work? We're only checking scope and availability at this stage. Thank you.";actions.append(el("a",{class:"cl-btn secondary",href:"https://wa.me/"+waNumber(r.phone)+"?text="+encodeURIComponent(msg),target:"_blank",rel:"noopener"},"Open WhatsApp"))}}
         var edit=el("button",{class:"cl-btn secondary",type:"button"},"Record scope / availability");
