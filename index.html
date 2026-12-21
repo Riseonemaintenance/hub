@@ -412,7 +412,18 @@ function viewDash(){
   var tradeGroups=[
     ["Cleaning",/clean|janitor|housekeep/i],["Window cleaning",/window/i],["Plumbing",/plumb/i],["Gas engineering",/gas|heating engineer/i],["Electrical",/electric|electrical/i],["Carpentry & joinery",/carpent|joiner/i],["Painting & decorating",/paint|decorat/i],["General / property maintenance",/general maintenance|property maintenance|maintenance|handyman/i],["Roofing",/roof/i],["Drainage",/drain/i],["Grounds maintenance",/ground|garden|grass|landscap|grounds/i],["Building & construction",/builder|building|bricklay|mason|construction/i],["Plastering",/plaster/i],["Tiling",/til(e|er|ing)/i],["Flooring",/floor/i],["Glazing",/glaz/i],["Locksmith",/locksmith|lock work/i],["Fire safety",/fire|alarms/i],["HVAC & air conditioning",/hvac|air.?condition|ventilat/i],["Waste clearance",/waste|clearance|rubbish/i],["Pest control",/pest/i],["Fencing",/fenc/i],["Roofline & guttering",/gutter|fascia|soffit/i],["Appliance repairs",/appliance/i],["Other / unclassified",null]
   ];
-  var tradeMenu=h("details",{class:"trade-menu"},h("summary",null,"All trades ("+tradeGroups.length+")"),h("ul",{class:"list"},tradeGroups.map(function(t){var count=P.filter(function(r){var tr=tradeOf(r);if(t[0]==="Other / unclassified")return !tradeGroups.slice(0,-1).some(function(g){return g[1].test(tr)});return t[1].test(tr)}).length;return h("li",{style:"cursor:default"},h("span",null,t[0]),h("span",{class:"tag"},String(count)));}))));
+  var tradeItems=tradeGroups.map(function(t){
+    var count=P.filter(function(r){
+      var tr=tradeOf(r);
+      if(t[0]==="Other / unclassified")return !tradeGroups.slice(0,-1).some(function(g){return g[1].test(tr)});
+      return t[1].test(tr);
+    }).length;
+    return h("li",{style:"cursor:default"},h("span",null,t[0]),h("span",{class:"tag"},String(count)));
+  });
+  var tradeMenu=h("details",{class:"trade-menu"},
+    h("summary",null,"All trades ("+tradeGroups.length+")"),
+    h("ul",{class:"list"},tradeItems)
+  );
   var missMenu=h("details",null,h("summary",null,"Counties not covered yet ("+miss.length+")"),h("p",null,miss.join(", ")));
   return h("div",null,h("h1",null,"Dashboard"),h("p",{class:"lead"},"Your subcontractor prospects at a glance."),
     h("div",{class:"stats"},st(P.length,"Total prospects"),st(ready,"Ready now"),st(portal,"Portal registered"),st(due.length,"Follow-ups due"),st(n+"/48","Counties covered")),
