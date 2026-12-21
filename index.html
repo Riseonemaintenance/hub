@@ -204,7 +204,7 @@ function showAuth(note){
 }
 
 function shell(content){
-  var tabs=[["recruitment","Recruit"],["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
+  var tabs=[["compliance","Compliance"],["recruitment","Recruit"],["prospects","Prospects"],["contracts","Contracts"],["profit","Profit check"],["apps","Applications"],["backup","Backup"]];
   var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
   var nv=h("nav",null,tabs.map(function(t){return h("button",{class:S.tab===t[0]?"on":"",onclick:function(){S.tab=t[0];S.q="";go()}},t[1])}));
   var fl=S.flash?h("div",{class:"msg "+S.flash.kind},S.flash.text):null;S.flash=null;
@@ -212,6 +212,7 @@ function shell(content){
 }
 
 function go(){
+  if(S.tab==="compliance")return shell(viewCompliance());
   if(S.tab==="recruitment")return shell(viewRecruitment());
   if(S.tab==="contracts")return shell(viewTenders());
   if(S.tab==="profit")return shell(viewProfit());
@@ -220,6 +221,87 @@ function go(){
   shell(viewBackup());
 }
 
+
+
+/* compliance control centre */
+async function viewCompliance(){
+  var box=h("div",null,h("h1",null,"Compliance control centre"),h("p",{class:"lead"},"Central control library and entity-level evidence register. Statuses are recorded by an admin; the app does not independently verify certificates or replace competent legal/H&S advice."));
+  var intro=h("div",{class:"msg"},"BLOCKER RULE: do not approve, quote or start work where a critical control is missing, expired, out of scope or not verified. 'Not applicable' must have a reason. Do not upload passports, bank details or sensitive personal documents to public links; store evidence securely and record a controlled reference.");
+  box.append(intro);
+  var controlsRes=await sb.from("riseone_compliance_controls").select("*").eq("active",true).order("area").order("requirement");
+  var assessRes=await sb.from("riseone_compliance_assessments").select("*").order("updated_at",{ascending:false});
+  if(controlsRes.error||assessRes.error){
+    box.append(h("div",{class:"msg err"},"Compliance data could not load: "+((controlsRes.error||assessRes.error).message||"Unknown error")+". Check database access and refresh."));
+    return box;
+  }
+  var controls=controlsRes.data||[], assessments=assessRes.data||[];
+  var counts={"Critical":0,"High":0,"Medium":0};controls.forEach(function(x){counts[x.severity]=(counts[x.severity]||0)+1});
+  var stats=h("div",{class:"stats"},
+    h("div",{class:"stat"},h("b",null,String(controls.length)),h("span",null,"Active controls")),
+    h("div",{class:"stat"},h("b",null,String(assessments.filter(function(x){return x.status==="Compliant"}).length)),h("span",null,"Marked compliant")),
+    h("div",{class:"stat"},h("b",null,String(assessments.filter(function(x){return x.status==="Expired"||x.status==="Non-compliant"}).length)),h("span",null,"Expired / non-compliant")),
+    h("div",{class:"stat"},h("b",null,String(assessments.filter(function(x){return x.status==="Not checked"}).length)),h("span",null,"Not checked"))
+  );
+  box.append(stats,h("h2",{class:"sec"},"Record a compliance check"));
+  var entityType=h("select",null);
+  ["subcontractor","customer","contract","site","job","supplier"].forEach(function(v){entityType.append(h("option",{value:v},v.charAt(0).toUpperCase()+v.slice(1)))});
+  var entityRef=h("input",{placeholder:"Unique record reference (e.g. application UUID / contract ID)"});
+  var entityName=h("input",{placeholder:"Business, customer, site or contract name"});
+  var control=h("select",null);
+  controls.forEach(function(x){control.append(h("option",{value:x.id},x.area+" — "+x.requirement))});
+  var status=h("select",null);
+  ["Not checked","Awaiting evidence","Under review","Compliant","Non-compliant","Not applicable","Expired"].forEach(function(v){status.append(h("option",{value:v},v))});
+  var evidence=h("input",{placeholder:"Evidence reference / secure document location (do not paste sensitive documents)"});
+  var expiry=h("input",{type:"date"});
+  var notes=h("textarea",{placeholder:"Verifier, findings, scope, limitations, reason if not applicable and next action"});
+  var existingNote=h("div",{class:"s"},"Select an entity and control to see its current assessment.");
+  function findExisting(){return assessments.find(function(x){return x.entity_type===entityType.value&&x.entity_ref===entityRef.value.trim()&&x.control_id===control.value})}
+  function loadExisting(){
+    var x=findExisting();status.value=x?x.status:"Not checked";evidence.value=x?(x.evidence_url||""):"";expiry.value=x?(x.expiry_date||""):"";notes.value=x?(x.notes||x.evidence_note||""):"";
+    existingNote.textContent=x?"Last updated "+new Date(x.updated_at).toLocaleString("en-GB")+(x.verified_by?" · Verified by "+x.verified_by:""):"No assessment saved for this entity/control yet.";
+  }
+  [entityType,entityRef,control].forEach(function(el){el.addEventListener("change",loadExisting)});
+  entityRef.addEventListener("input",loadExisting);
+  var save=h("button",{class:"btn",onclick:async function(){
+    if(!entityRef.value.trim()||!entityName.value.trim()){alert("Enter the entity reference and entity name.");return}
+    if(status.value==="Not applicable"&&!notes.value.trim()){alert("Explain why this control is not applicable.");return}
+    var verified=status.value==="Compliant";
+    var payload={entity_type:entityType.value,entity_ref:entityRef.value.trim(),entity_name:entityName.value.trim(),control_id:control.value,status:status.value,evidence_url:evidence.value.trim()||null,evidence_note:notes.value.trim()||null,notes:notes.value.trim()||null,expiry_date:expiry.value||null,verified_by:verified?S.user.email:null,verified_at:verified?new Date().toISOString():null,updated_at:new Date().toISOString()};
+    if(verified&&!evidence.value.trim()&&!notes.value.trim()){alert("A compliant status needs an evidence reference or verification notes.");return}
+    save.disabled=true;save.textContent="Saving…";
+    var res=await sb.from("riseone_compliance_assessments").upsert(payload,{onConflict:"entity_type,entity_ref,control_id"});
+    save.disabled=false;save.textContent="Save assessment";
+    if(res.error){alert("Could not save assessment: "+res.error.message);return}
+    var fresh=await sb.from("riseone_compliance_assessments").select("*").order("updated_at",{ascending:false});
+    if(!fresh.error)assessments=fresh.data||[];
+    loadExisting();alert("Compliance assessment saved. It is an admin-entered record, not independent verification.");
+  }},"Save assessment");
+  box.append(h("div",{class:"field"},h("label",null,"Entity type"),entityType,h("label",null,"Unique entity reference"),entityRef,h("label",null,"Entity name"),entityName,h("label",null,"Compliance control"),control,h("label",null,"Assessment status"),status,h("label",null,"Evidence reference (secure location only)"),evidence,h("label",null,"Expiry date, if applicable"),expiry,h("label",null,"Verification notes / next action"),notes,existingNote,save));
+  box.append(h("h2",{class:"sec"},"Control library"));
+  var search=h("input",{placeholder:"Search controls, sectors or requirements"});
+  var list=h("div");
+  function draw(){
+    var q=search.value.toLowerCase().trim();
+    var filtered=controls.filter(function(x){return !q||[x.area,x.requirement,x.applies_to.join(" "),x.evidence_expected].join(" ").toLowerCase().includes(q)});
+    list.replaceChildren();
+    filtered.forEach(function(x){
+      var a=assessments.filter(function(z){return z.control_id===x.id});
+      list.append(h("div",{class:"card"},
+        h("div",{class:"row-btns"},h("strong",null,x.area),h("span",{class:"tag "+(x.severity==="Critical"?"err":"")},x.severity)),
+        h("p",null,x.requirement),
+        h("div",{class:"s"},"Applies to: "+x.applies_to.join(", ")),
+        h("div",{class:"s"},"Evidence: "+x.evidence_expected),
+        h("div",{class:"s"},"Review: "+x.review_frequency),
+        x.guidance_url?h("a",{href:x.guidance_url,target:"_blank",rel:"noopener noreferrer"},"Official guidance"):null,
+        h("div",{class:"s"},"Assessments recorded: "+a.length)
+      ));
+    });
+    if(!filtered.length)list.append(h("div",{class:"empty"},"No matching controls."));
+  }
+  search.addEventListener("input",draw);box.append(search,list);draw();
+  box.append(h("div",{class:"msg"},"Compliance controls are a starting register, not a declaration that RiseOne currently meets every requirement. Requirements depend on the exact activity, contract, location and legal role. Have specialist requirements reviewed before accepting regulated or high-risk work."));
+  return box;
+}
 
 /* subcontractor recruitment channels */
 function viewRecruitment(){
