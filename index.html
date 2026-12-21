@@ -215,6 +215,7 @@ function shell(content){
 function go(){
   if(S.tab==="recruitment")return shell(viewRecruitment());
   if(S.tab==="contracts")return shell(viewTenders());
+  if(S.tab==="profit")return shell(viewProfit());
   if(S.tab==="prospects")return shell(viewProspects());
   if(S.tab==="apps")return shell(viewApps());
   shell(viewBackup());
@@ -392,6 +393,13 @@ function openApp(a){
   var rows=[["Business",a.business_name],["Email",a.email],["Phone",a.phone],["County",a.county],["Postcode",a.postcode],["Trades",(a.trades||[]).join(", ")],["Coverage",a.coverage],["Availability",a.availability],["Experience",a.experience],["Business type",a.business_type],["Qualifications",a.qualifications],["Insurance",a.insurance],["Notes",a.notes],["Applied",a.created_at?new Date(a.created_at).toLocaleDateString("en-GB"):""]].filter(function(x){return x[1]});
   var dl=h("dl",{class:"kv"},rows.map(function(x){return [h("dt",null,x[0]),h("dd",null,x[1])]}));
   async function setStatus(st){
+    if(st==="Approved"){
+      var required=["UTR checked","Photo ID checked","Self-employment evidence checked","Public Liability Insurance checked","Signed non-circumvention agreement checked","Trade qualifications / registrations checked","Coverage and availability confirmed"];
+      if((a.trades||[]).some(function(t){return /gas/i.test(t)}))required.push("Current Gas Safe registration checked");
+      if((a.trades||[]).some(function(t){return /electric/i.test(t)}))required.push("Electrical registration / competence checked");
+      var warning="Approval confirms you have personally inspected and verified all of the following:\n\n• "+required.join("\n• ")+"\n\nOnly continue if every item has been checked and evidence is held securely. Approve this applicant?";
+      if(!confirm(warning))return;
+    }
     var res=await sb.from("subcontractor_applications").update({status:st,reviewed_at:new Date().toISOString(),reviewed_by:S.user.email}).eq("id",a.id);
     if(res.error){say("Couldn't update: "+res.error.message,"err")}else{say("Marked "+st+".","ok");await loadApps()}
     close();go();
@@ -618,8 +626,56 @@ function viewCornwall(){
     group("Principal contractors and facilities partners",contractors)
   );
 }
+function viewProfit(){
+  var fields=[
+    ["subbie","Subcontractor delivery cost (£)",500],
+    ["materials","Materials / parts (£)",0],
+    ["travel","Travel / access / parking (£)",0],
+    ["management","Management / admin cost (£)",0],
+    ["contingency","Contingency / risk allowance (£)",0],
+    ["competitor","Comparable competitor price (£) — optional",0]
+  ];
+  var controls={},out=h("div");
+  function money(n){return new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(Number.isFinite(n)?n:0)}
+  function calc(){
+    var v={};fields.forEach(function(f){v[f[0]]=Math.max(0,Number(controls[f[0]].value)||0)});
+    var margin=.5,base=v.subbie+v.materials+v.travel+v.management+v.contingency;
+    var quote=base/(1-margin),profit=quote-base,valid=base>0;
+    var comp=v.competitor>0,under=comp&&quote<v.competitor;
+    out.replaceChildren(
+      h("div",{class:"stats"},
+        h("div",{class:"stat"},h("b",null,valid?money(base):"—"),h("span",null,"Total estimated delivery cost")),
+        h("div",{class:"stat"},h("b",null,valid?money(quote):"—"),h("span",null,"Minimum quote at 50% gross margin")),
+        h("div",{class:"stat"},h("b",null,valid?money(profit):"—"),h("span",null,"Gross difference before tax / wider overhead")),
+        h("div",{class:"stat"},h("b",null,comp?(under?"Below comparison":"Not below comparison"):"Not supplied"),h("span",null,"Competitor price check"))
+      ),
+      h("div",{class:"msg "+(valid?"ok":"err")},valid?(under?"Indicative quote is below the comparison price and meets the target margin before any omitted costs.":"Target-price calculation complete. Compare the price with the market before bidding."):"Enter a subcontractor cost and all expected delivery costs."),
+      h("div",{class:"msg"},"Calculation assumes a 50% gross margin on the total entered delivery cost: quote = total cost ÷ 0.50. It is not a net-profit forecast. Add every foreseeable cost, check VAT treatment, contract terms, scope and risk. Never submit automatically from this calculator.")
+    );
+  }
+  var form=h("div",null);
+  fields.forEach(function(f){
+    var inp=h("input",{type:"number",min:"0",step:"0.01",value:f[2],inputmode:"decimal","aria-label":f[1]});
+    inp.addEventListener("input",calc);controls[f[0]]=inp;
+    form.append(h("div",{class:"field"},h("label",null,f[1]),inp));
+  });
+  var checks=[
+    "Scope, service levels and exclusions confirmed in writing",
+    "Subcontractor price and availability confirmed in writing",
+    "Insurance, UTR, self-employment and identity checks completed",
+    "Trade registrations / qualifications checked where required",
+    "Materials, travel, access, equipment and disposal costs included",
+    "Customer payment terms and cash-flow exposure acceptable",
+    "Quality, response times, penalties and liability reviewed"
+  ];
+  var box=h("div",{class:"field"},h("h2",{class:"sec"},"Pre-bid decision gate"));
+  checks.forEach(function(label){var cb=h("input",{type:"checkbox"});cb.style.width="auto";cb.style.minHeight="0";cb.style.marginRight="10px";box.append(h("label",{style:"display:flex;align-items:flex-start;gap:8px;margin:12px 0;color:var(--text)"},cb,h("span",null,label)))});
+  var status=h("div",{class:"msg"},"Complete every check before submitting a bid. This checklist is a decision aid and does not verify documents automatically.");
+  return h("div",null,h("h1",null,"Profit & bid check"),h("p",{class:"lead"},"Price every opportunity before committing. Target 50% gross margin on total estimated delivery cost, then test whether the quote is competitive."),form,out,box,status);
+}
+
 function shell(content){
-  var tabs=[["dash","Home"],["cornwall","Cornwall"],["recruitment","Recruit"],["contracts","Contracts"],["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
+  var tabs=[["dash","Home"],["cornwall","Cornwall"],["recruitment","Recruit"],["contracts","Contracts"],["profit","Profit check"],["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
   var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
   var nv=h("nav",null,tabs.map(function(t){return h("button",{class:S.tab===t[0]?"on":"",onclick:function(){S.tab=t[0];S.q="";go()}},t[1])}));
   var fl=S.flash?h("div",{class:"msg "+S.flash.kind},S.flash.text):null;S.flash=null;
