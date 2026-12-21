@@ -254,6 +254,22 @@ function viewRecruitment(){
     h("div",{class:"msg ok"},rows.length+" recruitment channels · "+recruitment.length+" subcontractor recruitment prospects · "+S.apps.length+" submitted applications. These figures are kept separate; none is automatically marked ready."),
     h("h2",{class:"sec"},"All-county recruiter coverage · 48/48"),
     h("ul",{class:"list"},areaRows),
+    h("h2",{class:"sec"},"Subcontractors who have applied to RiseOne ("+S.apps.length+")"),
+    h("p",{class:"lead"},"Live website applications only. Open each record to review contact details, trades, county/postcode coverage, availability, experience, qualifications and insurance. A submitted form is not approval."),
+    S.apps.length?h("ul",{class:"list"},S.apps.map(function(a){
+      var missing=[];
+      if(!a.email)missing.push("email");if(!a.phone)missing.push("phone");if(!a.county&&!a.postcode&&!a.coverage)missing.push("coverage");
+      if(!a.availability)missing.push("availability");if(!a.qualifications)missing.push("qualifications");if(!a.insurance)missing.push("insurance");
+      return h("li",{onclick:function(){openApp(a)}},
+        h("div",{class:"grow"},
+          h("div",{class:"t"},a.full_name||a.business_name||"Unnamed applicant"),
+          h("div",{class:"s"},[(a.business_name||""),(a.trades||[]).join(", "),a.county||a.postcode||""].filter(Boolean).join(" · ")),
+          h("div",{class:"s"},"Availability: "+(a.availability||"Not supplied")+" · Applied: "+(a.created_at?new Date(a.created_at).toLocaleDateString("en-GB"):"Unknown")),
+          h("div",{class:"s"},missing.length?"Information to confirm: "+missing.join(", "):"Core application fields supplied — documents still require verification")
+        ),
+        h("span",{class:"tag "+a.status},a.status||"Pending")
+      );
+    })):h("div",{class:"empty"},"No website applications received yet. Direct subcontractor details must be submitted by the individual or business."),
     h("h2",{class:"sec"},"National and regional recruitment channels ("+rows.length+")"),
     h("ul",{class:"list"},rows.map(function(r){
       var url=pick(r,["sourceUrl","website","url"]);
