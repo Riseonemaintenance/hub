@@ -425,9 +425,21 @@ function viewDash(){
     h("ul",{class:"list"},tradeItems)
   );
   var missMenu=h("details",null,h("summary",null,"Counties not covered yet ("+miss.length+")"),h("p",null,miss.join(", ")));
+  var cleaningRows=COUNTIES.map(function(county){
+    var matches=P.filter(function(r){
+      var place=pick(r,["county","area","location","city","town","address","postcode"]).toLowerCase();
+      var isArea=place.indexOf(county.toLowerCase())>-1 || (county==="Cornwall" && /bude|stratton|flexbury|poughill|marhamchurch|widemouth/i.test(place));
+      var tr=tradeOf(r);
+      var isCleaning=/clean|housekeep|domestic|holiday.?let|airbnb|linen|laundry|janitor/i.test(tr);
+      return isArea && isCleaning;
+    });
+    var ready=matches.filter(function(r){return yes(r,["ready","readyNow"])||/ready/i.test(pick(r,["status","stage"]));}).length;
+    return h("li",{style:"cursor:default"},h("div",null,h("div",{class:"t"},county),h("div",{class:"s"},matches.length+" cleaning lead"+(matches.length===1?"":"s")+" · "+ready+" marked ready")),h("span",{class:"tag "+(ready?"Approved":"Pending")},ready?"Ready":"Recruit"));
+  });
+  var cleaningCoverage=h("details",{open:true},h("summary",null,"Nationwide cleaning coverage · "+COUNTIES.length+" areas"),h("p",null,"Bude is the first priority. All other areas remain open for recruitment and customer development. A lead is not a verified cleaner; readiness requires compliance checks."),h("ul",{class:"list"},cleaningRows));
   return h("div",null,h("h1",null,"Dashboard"),h("p",{class:"lead"},"Your subcontractor prospects at a glance."),
     h("div",{class:"stats"},st(P.length,"Total prospects"),st(ready,"Ready now"),st(portal,"Portal registered"),st(due.length,"Follow-ups due"),st(n+"/48","Counties covered")),
-    tradeMenu,missMenu,
+    tradeMenu,cleaningCoverage,missMenu,
     due.length?h("h2",{class:"sec"},"Follow-ups due"):null,
     due.length?h("ul",{class:"list"},due.map(function(r){return h("li",{onclick:function(){editRecord(r,false)}},h("div",null,h("div",{class:"t"},nameOf(r)),h("div",{class:"s"},"Due "+fmt(followDate(r)))))})):null);
 }
