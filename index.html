@@ -727,7 +727,7 @@ function viewDash(){
   );
   return h("div",null,h("h1",null,"Dashboard"),h("p",{class:"lead"},"Your subcontractor prospects at a glance."),
     h("div",{class:"stats"},st(P.length,"Total prospects"),st(ready,"Ready now"),st(portal,"Portal registered"),st(due.length,"Follow-ups due"),st(n+"/48","Counties covered")),
-    tradeMenu,cleaningCoverage,missMenu,
+    tradeMenu,tradeCoverage,missMenu,
     due.length?h("h2",{class:"sec"},"Follow-ups due"):null,
     due.length?h("ul",{class:"list"},due.map(function(r){return h("li",{onclick:function(){editRecord(r,false)}},h("div",null,h("div",{class:"t"},nameOf(r)),h("div",{class:"s"},"Due "+fmt(followDate(r)))))})):null);
 }
