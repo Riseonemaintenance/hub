@@ -71,7 +71,7 @@
       if(existing) result=await sb.from("riseone_compliance_assessments").update(payload).eq("id",existing.id);
       else result=await sb.from("riseone_compliance_assessments").insert(payload);
       if(result.error){alert("Save failed: "+result.error.message);save.disabled=false;save.textContent="Save assessment";return}
-      wrap.remove();await load();render();
+      wrap.remove();await load();if(S.tab==="compliance")window.go();
     };
     var card=document.createElement("section");card.className="cc-modal";
     var title=document.createElement("h2");title.textContent=rule.requirement_label;
@@ -108,7 +108,7 @@
     var header=document.createElement("div");header.className="cc-head";
     var h1=document.createElement("h1");h1.textContent="Compliance command centre";
     var desc=document.createElement("p");desc.textContent="Evidence register, qualification checks and expiry watch. Nothing is auto-verified.";
-    var refresh=document.createElement("button");refresh.className="cc-btn";refresh.textContent=C.loading?"Refreshing…":"Refresh checks";refresh.disabled=C.loading;refresh.onclick=async function(){await load();render()};
+    var refresh=document.createElement("button");refresh.className="cc-btn";refresh.textContent=C.loading?"Refreshing…":"Refresh checks";refresh.disabled=C.loading;refresh.onclick=async function(){refresh.disabled=true;refresh.textContent="Refreshing…";await load();if(S.tab==="compliance")window.go()};
     header.append(h1,desc,refresh);root.append(header);
     var stats=document.createElement("div");stats.className="cc-stats";
     [[C.apps.length,"Applications"],[approved.length,"Approved"],[blocked,"Approved with missing / stale checks"],[overdue,"Expired evidence"],[due,"Expires in 30 days"]].forEach(function(x){var d=document.createElement("div");d.className="cc-stat";var b=document.createElement("b");b.textContent=x[0];var s=document.createElement("span");s.textContent=x[1];d.append(b,s);stats.append(d)});
@@ -135,6 +135,6 @@
   window.loadCompliance=load;
   window.renderCompliance=render;
   sb.auth.onAuthStateChange(function(event,session){if(session&&session.user&&String(session.user.email||"").toLowerCase()==="riseonemaintenance@proton.me"){load().then(function(){if(S.tab==="compliance")window.go()})}});
-  document.addEventListener("visibilitychange",function(){if(!document.hidden&&S.tab==="compliance")load().then(render)});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&S.tab==="compliance")load().then(function(){if(S.tab==="compliance")window.go()})});
   load();
 })();
