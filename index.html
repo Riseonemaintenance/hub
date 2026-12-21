@@ -475,7 +475,13 @@ function openApp(a){
   var dl=h("dl",{class:"kv"},rows.map(function(x){return [h("dt",null,x[0]),h("dd",null,x[1])]}));
   async function setStatus(st){
     if(st==="Approved"){
-      var required=["UTR checked","Photo ID checked","Self-employment evidence checked","Public Liability Insurance checked","Signed non-circumvention agreement checked","Trade qualifications / registrations checked","Coverage and availability confirmed"];
+      var insurance=await sb.from("riseone_compliance_assessments").select("status,expiry_date,verified_at,evidence_url,evidence_note").eq("entity_type","subcontractor").eq("entity_ref",String(a.id)).eq("control_id","insurance-pl").maybeSingle();
+      var cover=insurance.data;
+      if(insurance.error||!cover||cover.status!=="Compliant"||!cover.expiry_date||cover.expiry_date<new Date().toISOString().slice(0,10)||!cover.verified_at||!(String(cover.evidence_url||"").trim()||String(cover.evidence_note||"").trim())){
+        alert("APPROVAL BLOCKED. Current Public Liability Insurance has not been evidenced and admin-verified. Open Compliance, select Subcontractor, enter this application UUID: "+a.id+", choose control 'Insurance — Check appropriate public liability cover', record the secure evidence reference and policy expiry date, mark Compliant and save. Then return here.");
+        return;
+      }
+      var required=["UTR checked","Photo ID checked","Self-employment evidence checked","Public Liability Insurance checked and expiry verified","Signed non-circumvention agreement checked","Trade qualifications / registrations checked","Coverage and availability confirmed"];
       if((a.trades||[]).some(function(t){return /gas/i.test(t)}))required.push("Current Gas Safe registration checked");
       if((a.trades||[]).some(function(t){return /electric/i.test(t)}))required.push("Electrical registration / competence checked");
       var warning="Approval confirms you have personally inspected and verified all of the following:\n\n• "+required.join("\n• ")+"\n\nOnly continue if every item has been checked and evidence is held securely. Approve this applicant?";
