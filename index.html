@@ -748,8 +748,15 @@ function viewDash(){
   var refreshBtn=h("button",{class:"btn",onclick:async function(){
     if(S.refreshing)return;
     refreshBtn.disabled=true;refreshBtn.textContent="Refreshing…";
-    await refreshData(true);
-  }},"Refresh / Sync now");
+    try{
+      await refreshData(true);
+    }catch(err){
+      S.refreshing=false;
+      S.lastRefresh=new Date();
+      say("Refresh failed: "+(err&&err.message?err.message:"Connection error"),"err");
+      go();
+    }
+  }},"Refresh homepage data");
   var refreshStatus=h("p",{class:"s","aria-live":"polite"},S.realtimeStatus+(S.lastRefresh?" · Last updated "+S.lastRefresh.toLocaleTimeString("en-GB"):" · Not refreshed yet"));
   return h("div",null,h("h1",null,"Dashboard"),h("p",{class:"lead"},"Your subcontractor prospects at a glance."),
     h("div",{class:"row-btns",style:"margin-top:0;margin-bottom:10px"},refreshBtn),
