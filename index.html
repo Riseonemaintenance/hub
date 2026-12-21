@@ -464,8 +464,40 @@ function viewDash(){
     due.length?h("h2",{class:"sec"},"Follow-ups due"):null,
     due.length?h("ul",{class:"list"},due.map(function(r){return h("li",{onclick:function(){editRecord(r,false)}},h("div",null,h("div",{class:"t"},nameOf(r)),h("div",{class:"s"},"Due "+fmt(followDate(r)))))})):null);
 }
+function viewCornwall(){
+  var leads=S.prospects.filter(function(r){return pick(r,["priority"]).toLowerCase().indexOf("cornwall")>-1;});
+  var housing=leads.filter(function(r){return /housing association|social landlord|community housing|housing provider/i.test(pick(r,["prospectType"]));});
+  var channels=leads.filter(function(r){return /procurement channel|dynamic purchasing system/i.test(pick(r,["prospectType"]));});
+  var property=leads.filter(function(r){return /property management|holiday-let|letting/i.test(pick(r,["prospectType"]));});
+  var contractors=leads.filter(function(r){return /contractor|facilities/i.test(pick(r,["prospectType"]));});
+  function group(title,rows){
+    return h("section",null,h("h2",{class:"sec"},title+" ("+rows.length+")"),
+      rows.length?h("ul",{class:"list"},rows.map(function(r){
+        var url=pick(r,["sourceUrl","website","url"]);
+        return h("li",{onclick:function(){editRecord(r,false)}},
+          h("div",{class:"grow"},h("div",{class:"t"},nameOf(r)),h("div",{class:"s"},pick(r,["trade","trades"])+" · "+pick(r,["status"])),
+            h("div",{class:"s"},pick(r,["notes"])) ,
+            url?h("div",{class:"acts"},h("a",{class:"mini",href:url,target:"_blank",rel:"noopener",onclick:function(e){e.stopPropagation()}},"Open source / website")):null),
+          h("span",{class:"tag Pending"},pick(r,["prospectType"])||"Prospect"));
+      })):h("div",{class:"empty"},"No records in this group yet."));
+  }
+  return h("div",null,
+    h("h1",null,"Cornwall priority pipeline"),
+    h("p",{class:"lead"},"First-priority area: Bude and North Cornwall first, then all Cornwall. All records below are prospects or procurement routes, not awarded work."),
+    h("div",{class:"stats"},
+      h("div",{class:"stat"},h("b",null,String(leads.length)),h("span",null,"Cornwall pipeline records")),
+      h("div",{class:"stat"},h("b",null,String(housing.length)),h("span",null,"Housing providers")),
+      h("div",{class:"stat"},h("b",null,String(channels.length)),h("span",null,"Procurement routes")),
+      h("div",{class:"stat"},h("b",null,String(property.length)),h("span",null,"Property / holiday-let prospects"))),
+    h("div",{class:"msg"},"Next action: check live opportunities and supplier eligibility, then approach each organisation individually. No emails have been sent and no contracts are marked won."),
+    group("Housing associations and social landlords",housing),
+    group("Procurement portals and DPS routes",channels),
+    group("Property managers, letting and holiday-let operators",property),
+    group("Principal contractors and facilities partners",contractors)
+  );
+}
 function shell(content){
-  var tabs=[["dash","Home"],["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
+  var tabs=[["dash","Home"],["cornwall","Cornwall"],["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
   var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
   var nv=h("nav",null,tabs.map(function(t){return h("button",{class:S.tab===t[0]?"on":"",onclick:function(){S.tab=t[0];S.q="";go()}},t[1])}));
   var fl=S.flash?h("div",{class:"msg "+S.flash.kind},S.flash.text):null;S.flash=null;
@@ -473,6 +505,7 @@ function shell(content){
 }
 function go(){
   if(S.tab==="dash")return shell(viewDash());
+  if(S.tab==="cornwall")return shell(viewCornwall());
   if(S.tab==="prospects")return shell(viewProspects());
   if(S.tab==="apps")return shell(viewApps());
   shell(viewBackup());
