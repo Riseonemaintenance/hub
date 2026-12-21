@@ -7,8 +7,8 @@
   function el(tag,attrs){var n=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){if(k==="class")n.className=attrs[k];else n.setAttribute(k,attrs[k])});Array.prototype.slice.call(arguments,2).forEach(function(c){if(c==null)return;n.append(c instanceof Node?c:document.createTextNode(String(c)))});return n}
   function norm(v){return String(v||"").toLowerCase().trim()}
   function rows(){return (S.prospects||[]).filter(function(r){return r.pipelineGroup==="Cleaner contact leads" || String(r._id||"").indexOf("timeforyou-franchise-")===0})}
-  function mobile(phone){var d=String(phone||"").replace(/[^0-9+]/g,"");return /^07\d{9}$/.test(d.replace(/^\+44/,"0").replace(/^0044/,"0"))}
-  function waNumber(phone){var d=String(phone||"").replace(/\D/g,"");if(d.indexOf("0044")===0)d=d.slice(2);if(d.indexOf("44")===0)return d;if(d.charAt(0)==="0")return "44"+d.slice(1);return d}
+  function mobile(phone){var d=String(phone||"").replace(/\D/g,"");if(d.indexOf("0044")===0)d="0"+d.slice(4);else if(d.indexOf("44")===0)d="0"+d.slice(2);return /^07\d{9}$/.test(d)}
+  function waNumber(phone){var d=String(phone||"").replace(/\D/g,"");if(d.indexOf("0044")===0)return d.slice(2);if(d.indexOf("44")===0)return d;if(d.charAt(0)==="0")return "44"+d.slice(1);return d}
   function openUpdate(r){
     var overlay=el("div",{class:"cl-overlay"});
     var panel=el("section",{class:"cl-modal"});
