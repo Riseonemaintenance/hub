@@ -13,7 +13,8 @@
  function areaOf(r){return [r.location,r.area,r.county,r.postcode].filter(Boolean).join(", ")}
  function isCallout(r){return r.pipelineGroup==="Call-outs"||r.recordType==="callout"}
  function isRecruit(r){return /recruitment channel/i.test(String(r.prospectType||""))}
- function allLeads(){return (S.prospects||[]).filter(function(r){return !isCallout(r)&&!isRecruit(r)})}
+ function isCCS(r){var v=[r.name,r.business_name,r.company,r.customer,r.client,r.contact,r.prospectType,r.source,r.notes].filter(Boolean).join(" ");return /\bCCS\b/i.test(v)}
+ function allLeads(){return (S.prospects||[]).filter(function(r){return !isCallout(r)&&!isRecruit(r)&&!isCCS(r)})}
  function stat(label,num){return el("div",{class:"ob-stat"},el("b",{},String(num)),el("span",{},label))}
  function field(label,node){return el("label",{},el("span",{},label),node)}
  function select(options){var s=el("select",{});options.forEach(function(x){s.append(el("option",{value:x},x))});return s}
