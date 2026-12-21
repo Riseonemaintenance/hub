@@ -64,7 +64,9 @@ nav button.on{color:var(--text);border-top-color:var(--orange)}
 </head>
 <body>
 <div id="root"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
 function viewTenders(){
   var box=h("div",null,
     h("h1",null,"Live contract pipeline"),
@@ -94,9 +96,6 @@ function viewTenders(){
   return box;
 }
 
-</script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script>
 var SB_URL="https://comwteihokgljgbozrkk.supabase.co";
 var ADMIN_EMAIL="riseonemaintenance@proton.me";
 var SB_KEY="sb_publishable_B0nSJI4LAAbkkU0R3TTZag_ZH_6-cD3";
