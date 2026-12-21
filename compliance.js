@@ -134,7 +134,7 @@
   window.go=function(){if(S.tab==="compliance"){window.shell(view());return}baseGo()};
   window.loadCompliance=load;
   window.renderCompliance=render;
-  sb.auth.onAuthStateChange(function(event,session){if(session&&session.user&&String(session.user.email||"").toLowerCase()==="riseonemaintenance@proton.me"){load().then(function(){if(S.tab==="compliance")render()})}});
+  sb.auth.onAuthStateChange(function(event,session){if(session&&session.user&&String(session.user.email||"").toLowerCase()==="riseonemaintenance@proton.me"){load().then(function(){if(S.tab==="compliance")window.go()})}});
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&S.tab==="compliance")load().then(render)});
   load();
 })();
