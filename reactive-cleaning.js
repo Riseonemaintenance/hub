@@ -11,12 +11,13 @@
  function field(label,node){var l=el("label",{});l.append(el("span",{},label),node);return l}
  function select(values){var s=el("select",{});values.forEach(function(v){s.append(el("option",{value:v},v))});return s}
  function isCallout(r){return r.pipelineGroup==="Call-outs"||r.recordType==="callout"}
+ function isCCS(r){var v=[r.name,r.business_name,r.company,r.customer,r.client,r.contact,r.prospectType,r.source,r.notes].filter(Boolean).join(" ");return /\bCCS\b/i.test(v)}
  function cleaning(r){return /clean/i.test([r.trade,r.trades,r.service,r.services,r.sector,r.prospectType].join(" "))}
  function reactiveTrade(t){return /gas|heating|plumb|water|electric|electrical|board.?up|glazing|locksmith|roof|drain/i.test(String(t||""))}
  function allWorkers(){
   var p=(S.prospects||[]).filter(function(r){return !isCallout(r)&&!/recruitment channel/i.test(String(r.prospectType||""))}).map(function(r){return {kind:"Prospect",id:r._id,raw:r,name:r.name||r.business_name||r.contact||"Unnamed prospect",trade:r.trade||r.trades||r.services||"",area:[r.location,r.county,r.postcode].filter(Boolean).join(", "),phone:r.phone||r.mobile||r.telephone||"",email:r.email||"",availability:r.onCallAvailability||r.cleanerAvailability||r.availability||"Not confirmed",hours:r.onCallHours||"",approved:/approved/i.test(String(r.status||""))}}); 
   var a=(S.apps||[]).map(function(r){return {kind:"Application",id:r.id,raw:r,name:r.business_name||r.full_name||r.name||"Applicant",trade:Array.isArray(r.trades)?r.trades.join(", "):r.trades||"",area:[r.location,r.county,r.postcode].filter(Boolean).join(", "),phone:r.phone||r.mobile||"",email:r.email||"",availability:r.onCallAvailability||r.availability||"Not confirmed",hours:r.onCallHours||"",approved:String(r.status||"").toLowerCase()==="approved",status:r.status||"Unknown"}}); 
-  return p.concat(a);
+  return p.filter(function(w){return !isCCS(w.raw)}).concat(a.filter(function(w){return !isCCS(w.raw)}));
  }
  function saveAvailability(worker,value,hours,notes){
   if(worker.kind!=="Prospect"){alert("Applicant availability is read-only here. Update it through the authorised application process.");return}
