@@ -170,7 +170,7 @@ function showAuth(note){
 }
 
 function shell(content){
-  var tabs=[["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
+  var tabs=[["recruitment","Recruit"],["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
   var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
   var nv=h("nav",null,tabs.map(function(t){return h("button",{class:S.tab===t[0]?"on":"",onclick:function(){S.tab=t[0];S.q="";go()}},t[1])}));
   var fl=S.flash?h("div",{class:"msg "+S.flash.kind},S.flash.text):null;S.flash=null;
@@ -178,11 +178,37 @@ function shell(content){
 }
 
 function go(){
+  if(S.tab==="recruitment")return shell(viewRecruitment());
   if(S.tab==="prospects")return shell(viewProspects());
   if(S.tab==="apps")return shell(viewApps());
   shell(viewBackup());
 }
 
+
+/* subcontractor recruitment channels */
+function viewRecruitment(){
+  var rows=S.prospects.filter(function(r){return /subcontractor recruitment channel/i.test(pick(r,["prospectType"]));});
+  var wrap=h("div",null,
+    h("h1",null,"Subcontractor recruitment"),
+    h("p",{class:"lead"},"National and regional organisations with public subcontractor registration routes. These are recruitment channels, not workers already onboarded by RiseOne."),
+    h("div",{class:"msg"},"Action: invite tradespeople to apply through RiseOne's public portal. Verify UTR, ID, self-employment, Public Liability Insurance, trade qualifications and availability before marking anyone ready."),
+    h("div",{class:"msg ok"},rows.length+" recruitment channels in the register."),
+    h("ul",{class:"list"},rows.map(function(r){
+      var url=pick(r,["sourceUrl","website","url"]);
+      return h("li",null,
+        h("div",{class:"grow"},
+          h("div",{class:"t"},nameOf(r)),
+          h("div",{class:"s"},pick(r,["trade","trades"])),
+          h("div",{class:"s"},pick(r,["county","area","location"])),
+          h("div",{class:"s"},pick(r,["notes"])),
+          url?h("div",{class:"row-btns"},h("a",{class:"btn ghost",href:url,target:"_blank",rel:"noopener"},"Open registration route")):null
+        ),
+        h("span",{class:"tag Pending"},statusOf(r)||"Check route")
+      );
+    }))
+  );
+  return wrap;
+}
 
 /* prospects */
 function viewProspects(){
