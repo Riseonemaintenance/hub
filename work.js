@@ -36,13 +36,13 @@
     if(!window.confirm("You confirm that the site/job compliance review has actually been completed and checked. Continue to assign this subcontractor? The database will re-check all mandatory compliance and trade qualifications."))return;
     var r=await sb.from("riseone_work_assignments").update({status:"Assigned",site_compliance_status:"Compliant",site_compliance_verified_by:S.user.email,site_compliance_verified_at:new Date().toISOString(),site_compliance_evidence:evidence.trim(),assigned_by:S.user.email,assigned_at:new Date().toISOString()}).eq("id",row.id);
     if(r.error){alert("ASSIGNMENT BLOCKED BY THE COMPLIANCE GATE:\n\n"+r.error.message+"\n\nResolve the missing or expired evidence in Compliance, then try again.");return}
-    await load();render();
+    await load();if(S.tab==="work")window.go();
   }
   async function changeStatus(row,status){
     if(status==="In progress"&&!confirm("Start work? The database will re-check subcontractor and job/site compliance."))return;
     var r=await sb.from("riseone_work_assignments").update({status:status}).eq("id",row.id);
     if(r.error){alert("Status change blocked: "+r.error.message);return}
-    await load();render();
+    await load();if(S.tab==="work")window.go();
   }
   function render(){
     var root=el("div",{class:"wa-page"});var head=el("div",{class:"wa-head"});
