@@ -692,18 +692,39 @@ function viewDash(){
     h("ul",{class:"list"},tradeItems)
   );
   var missMenu=h("details",null,h("summary",null,"Counties not covered yet ("+miss.length+")"),h("p",null,miss.join(", ")));
-  var cleaningRows=COUNTIES.map(function(county){
-    var matches=P.filter(function(r){
-      var place=pick(r,["county","area","location","city","town","address","postcode"]).toLowerCase();
-      var isArea=place.indexOf(county.toLowerCase())>-1 || (county==="Cornwall" && /bude|stratton|flexbury|poughill|marhamchurch|widemouth/i.test(place));
-      var tr=tradeOf(r);
-      var isCleaning=/clean|housekeep|domestic|holiday.?let|airbnb|linen|laundry|janitor/i.test(tr);
-      return isArea && isCleaning;
+  function countyMatchesRecord(r,county){
+    var place=pick(r,["county","area","location","city","town","address","postcode"]).toLowerCase();
+    if(place.indexOf(county.toLowerCase())>-1)return true;
+    if(county==="Cornwall" && /bude|stratton|flexbury|poughill|marhamchurch|widemouth/i.test(place))return true;
+    return Object.keys(ALIAS).some(function(a){return ALIAS[a]===county && new RegExp("(^|[^a-z])"+a+"([^a-z]|$)","i").test(place);});
+  }
+  function tradeMatchesRecord(r,t){
+    var tr=tradeOf(r);
+    if(t[0]==="Other / unclassified")return !tradeGroups.slice(0,-1).some(function(g){return g[1].test(tr)});
+    return t[1].test(tr);
+  }
+  var tradeCoverageMenus=tradeGroups.map(function(t){
+    var tradeRecords=P.filter(function(r){return tradeMatchesRecord(r,t);});
+    var countyRows=COUNTIES.map(function(county){
+      var matches=tradeRecords.filter(function(r){return countyMatchesRecord(r,county);});
+      var readyCount=matches.filter(function(r){return yes(r,["ready","readyNow"])||/ready/i.test(pick(r,["status","stage"]));}).length;
+      var url="https://riseonemaintenance.com/portal?recruit=1&county="+encodeURIComponent(county)+"&trade="+encodeURIComponent(t[0]);
+      var recruit=h("a",{class:"mini",href:url,target:"_blank",rel:"noopener",style:"display:inline-flex;align-items:center;text-decoration:none"}, "Recruit");
+      return h("li",{style:"cursor:default"},
+        h("div",{class:"grow"},h("div",{class:"t"},county),h("div",{class:"s"},matches.length+" "+t[0].toLowerCase()+" lead"+(matches.length===1?"":"s")+" · "+readyCount+" marked ready")),
+        recruit
+      );
     });
-    var ready=matches.filter(function(r){return yes(r,["ready","readyNow"])||/ready/i.test(pick(r,["status","stage"]));}).length;
-    return h("li",{style:"cursor:default"},h("div",null,h("div",{class:"t"},county),h("div",{class:"s"},matches.length+" cleaning lead"+(matches.length===1?"":"s")+" · "+ready+" marked ready")),h("span",{class:"tag "+(ready?"Approved":"Pending")},ready?"Ready":"Recruit"));
+    return h("details",{class:"trade-coverage-item"},
+      h("summary",null,t[0]+" · "+tradeRecords.length+" leads across all areas"),
+      h("ul",{class:"list"},countyRows)
+    );
   });
-  var cleaningCoverage=h("details",{open:true},h("summary",null,"Nationwide cleaning coverage · "+COUNTIES.length+" areas"),h("p",null,"Bude is the first priority. All other areas remain open for recruitment and customer development. A lead is not a verified cleaner; readiness requires compliance checks."),h("ul",{class:"list"},cleaningRows));
+  var tradeCoverage=h("details",{open:true,class:"trade-coverage"},
+    h("summary",null,"Nationwide coverage · all trades · "+COUNTIES.length+" areas"),
+    h("p",null,"Choose a trade to expand its county-by-county lead and readiness counts. Recruit opens the application portal for that county and trade. A lead is not a verified subcontractor; readiness requires compliance checks."),
+    tradeCoverageMenus
+  );
   return h("div",null,h("h1",null,"Dashboard"),h("p",{class:"lead"},"Your subcontractor prospects at a glance."),
     h("div",{class:"stats"},st(P.length,"Total prospects"),st(ready,"Ready now"),st(portal,"Portal registered"),st(due.length,"Follow-ups due"),st(n+"/48","Counties covered")),
     tradeMenu,cleaningCoverage,missMenu,
