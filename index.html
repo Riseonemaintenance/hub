@@ -44,6 +44,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 ul.list{list-style:none;margin:8px 0 0;padding:0}
 ul.list li{display:flex;justify-content:space-between;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 ul.list li:active{background:var(--panel)}
+.trade-menu{margin:18px 0;border-bottom:1px solid var(--line);padding:0 0 12px}.trade-menu>summary{color:var(--orange);font-weight:700;cursor:pointer;padding:8px 0}.trade-menu ul.list{margin-top:4px}.trade-menu ul.list li{cursor:default}
 .t{font-weight:700}.s{color:var(--muted);font-size:14px}
 .tag{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
 .tag.Approved{color:var(--ok);border-color:var(--ok)}.tag.Rejected{color:var(--bad);border-color:var(--bad)}.tag.Pending{color:var(--orange);border-color:var(--orange)}
@@ -405,12 +406,17 @@ function viewDash(){
   var P=S.prospects,got=covered(P),n=Object.keys(got).length;
   var ready=P.filter(function(r){return yes(r,["ready","readyNow"])||/ready/i.test(pick(r,["status","stage"]))}).length;
   var portal=P.filter(function(r){return yes(r,["portal","portalRegistered","registered","portalStatus"])||/registered/i.test(pick(r,["status","stage"]))}).length;
-  var due=P.filter(isDue),cl=P.filter(function(r){return /clean/i.test(tradeOf(r))}).length,gr=P.filter(function(r){return /ground|garden|grass|landscap/i.test(tradeOf(r))}).length;
+  var due=P.filter(isDue);
   function st(v,l){return h("div",{class:"stat"},h("b",null,v),h("span",null,l))}
   var miss=COUNTIES.filter(function(c){return !got[c]});
+  var tradeGroups=[
+    ["Cleaning",/clean|janitor|housekeep/i],["Window cleaning",/window/i],["Plumbing",/plumb/i],["Gas engineering",/gas|heating engineer/i],["Electrical",/electric|electrical/i],["Carpentry & joinery",/carpent|joiner/i],["Painting & decorating",/paint|decorat/i],["General / property maintenance",/general maintenance|property maintenance|maintenance|handyman/i],["Roofing",/roof/i],["Drainage",/drain/i],["Grounds maintenance",/ground|garden|grass|landscap|grounds/i],["Building & construction",/builder|building|bricklay|mason|construction/i],["Plastering",/plaster/i],["Tiling",/til(e|er|ing)/i],["Flooring",/floor/i],["Glazing",/glaz/i],["Locksmith",/locksmith|lock work/i],["Fire safety",/fire|alarms/i],["HVAC & air conditioning",/hvac|air.?condition|ventilat/i],["Waste clearance",/waste|clearance|rubbish/i],["Pest control",/pest/i],["Fencing",/fenc/i],["Roofline & guttering",/gutter|fascia|soffit/i],["Appliance repairs",/appliance/i],["Other trades",/.*/]
+  ];
+  var tradeMenu=h("details",{class:"trade-menu"},h("summary",null,"All trades ("+tradeGroups.length+")"),h("ul",{class:"list"},tradeGroups.map(function(t){var count=P.filter(function(r){return t[1].test(tradeOf(r))}).length;return h("li",{style:"cursor:default"},h("span",null,t[0]),h("span",{class:"tag"},String(count)));}))));
+  var missMenu=h("details",null,h("summary",null,"Counties not covered yet ("+miss.length+")"),h("p",null,miss.join(", ")));
   return h("div",null,h("h1",null,"Dashboard"),h("p",{class:"lead"},"Your subcontractor prospects at a glance."),
-    h("div",{class:"stats"},st(P.length,"Total prospects"),st(ready,"Ready now"),st(portal,"Portal registered"),st(due.length,"Follow-ups due"),st(n+"/48","Counties covered"),st(cl+" / "+gr,"Cleaners / groundsmen")),
-    h("details",null,h("summary",null,"Counties not covered yet ("+miss.length+")"),h("p",null,miss.join(", "))),
+    h("div",{class:"stats"},st(P.length,"Total prospects"),st(ready,"Ready now"),st(portal,"Portal registered"),st(due.length,"Follow-ups due"),st(n+"/48","Counties covered")),
+    tradeMenu,missMenu,
     due.length?h("h2",{class:"sec"},"Follow-ups due"):null,
     due.length?h("ul",{class:"list"},due.map(function(r){return h("li",{onclick:function(){editRecord(r,false)}},h("div",null,h("div",{class:"t"},nameOf(r)),h("div",{class:"s"},"Due "+fmt(followDate(r)))))})):null);
 }
