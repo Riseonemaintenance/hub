@@ -224,11 +224,37 @@ function go(){
 /* subcontractor recruitment channels */
 function viewRecruitment(){
   var rows=S.prospects.filter(function(r){return /subcontractor recruitment (channel|prospect)/i.test(pick(r,["prospectType"]));});
+  var recruitment=S.prospects.filter(function(r){return /subcontractor/i.test(pick(r,["prospectType"])) && !/recruitment channel/i.test(pick(r,["prospectType"]));});
+  function countyHit(value,county){
+    var v=String(value||"").toLowerCase();
+    if(v.indexOf(county.toLowerCase())>-1)return true;
+    return Object.keys(ALIAS).some(function(a){return ALIAS[a]===county && new RegExp("(^|[^a-z])"+a+"([^a-z]|$)","i").test(v);});
+  }
+  var areaRows=COUNTIES.map(function(county){
+    var apps=S.apps.filter(function(a){return countyHit([a.county,a.coverage,a.postcode].filter(Boolean).join(" "),county);});
+    var leads=recruitment.filter(function(r){return countyHit([pick(r,["county","area","location","postcode","address"])].join(" "),county);});
+    var trades={};
+    apps.forEach(function(a){(Array.isArray(a.trades)?a.trades:String(a.trades||"").split(",")).forEach(function(t){t=String(t).trim();if(t)trades[t]=(trades[t]||0)+1;});});
+    var tradeText=Object.keys(trades).sort().map(function(t){return t+" ("+trades[t]+")";}).join(" · ");
+    var priority=county==="Cornwall"?"COUNTYWIDE PRIORITY":(county==="Devon"||county==="Dorset"||county==="Somerset"?"South West focus":"Nationwide");
+    return h("li",{style:"cursor:default"},
+      h("div",{class:"grow"},
+        h("div",{class:"t"},county),
+        h("div",{class:"s"},priority+" · "+apps.length+" applications · "+leads.length+" recruitment prospects"),
+        h("div",{class:"s"},tradeText||"All trades open for recruitment"),
+        county==="Cornwall"?h("div",{class:"s"},"North, South, East, West and Central Cornwall. Bude: urgent cleaner recruitment, Tuesday–Thursday availability to be confirmed."):null
+      ),
+      h("span",{class:"tag "+(apps.length?"Pending":"Pending")},apps.length?"Review applicants":"Recruit")
+    );
+  });
   var wrap=h("div",null,
     h("h1",null,"Subcontractor recruitment"),
-    h("p",{class:"lead"},"National and regional organisations with public subcontractor registration routes. These are recruitment channels, not workers already onboarded by RiseOne."),
-    h("div",{class:"msg"},"Action: invite tradespeople to apply through RiseOne's public portal. Verify UTR, ID, self-employment, Public Liability Insurance, trade qualifications and availability before marking anyone ready."),
-    h("div",{class:"msg ok"},rows.length+" recruitment leads and channels in the register."),
+    h("p",{class:"lead"},"All 48 English counties/areas are active recruitment territories. Cornwall is the first countywide priority; Bude is urgent within Cornwall. Every trade remains open for recruitment in every area."),
+    h("div",{class:"msg"},"Apply through RiseOne's public portal: https://riseonemaintenance.com/portal. Verify UTR, ID, proof of self-employment, Public Liability Insurance, signed non-circumvention agreement, trade qualifications, postcode coverage and availability before approval. Gas work requires current Gas Safe registration; electrical work requires the relevant registration/competence."),
+    h("div",{class:"msg ok"},rows.length+" recruitment channels · "+recruitment.length+" subcontractor recruitment prospects · "+S.apps.length+" submitted applications. These figures are kept separate; none is automatically marked ready."),
+    h("h2",{class:"sec"},"All-county recruiter coverage · 48/48"),
+    h("ul",{class:"list"},areaRows),
+    h("h2",{class:"sec"},"National and regional recruitment channels ("+rows.length+")"),
     h("ul",{class:"list"},rows.map(function(r){
       var url=pick(r,["sourceUrl","website","url"]);
       return h("li",null,
