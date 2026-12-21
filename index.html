@@ -219,6 +219,17 @@ function subscribeRealtime(){
 }
 
 
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&S.user)refreshData(false);
+});
+window.addEventListener("online",function(){
+  if(S.user)refreshData(false);
+});
+window.setInterval(function(){
+  if(S.user&&!document.hidden)refreshData(false);
+},60000);
+
+
 
 /* ---------- screens ---------- */
 function showAuth(note){
@@ -238,7 +249,7 @@ function showAuth(note){
 
 function shell(content){
   var tabs=[["compliance","Compliance"],["recruitment","Recruit"],["prospects","Prospects"],["contracts","Contracts"],["profit","Profit check"],["apps","Applications"],["backup","Backup"]];
-  var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
+  var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("span",{style:"font-size:11px"},S.realtimeStatus+(S.lastRefresh?" · "+S.lastRefresh.toLocaleTimeString("en-GB"):"")),h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
   var nv=h("nav",null,tabs.map(function(t){return h("button",{class:S.tab===t[0]?"on":"",onclick:function(){S.tab=t[0];S.q="";go()}},t[1])}));
   var fl=S.flash?h("div",{class:"msg "+S.flash.kind},S.flash.text):null;S.flash=null;
   root.replaceChildren(hd,h("main",null,fl,content),nv);
