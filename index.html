@@ -180,6 +180,10 @@ function subscribeRealtime(){
       if(S.changeTimer)clearTimeout(S.changeTimer);
       S.changeTimer=setTimeout(async function(){await loadProspects();S.lastRefresh=new Date();if((S.tab==="prospects"||S.tab==="dash")&&S.user)go();},350);
     })
+    .on("postgres_changes",{event:"*",schema:"public",table:"tenders"},function(){
+      if(S.changeTimer)clearTimeout(S.changeTimer);
+      S.changeTimer=setTimeout(async function(){await loadTenders();S.lastRefresh=new Date();if(S.tab==="contracts"&&S.user)go();},350);
+    })
     .subscribe(function(status){
       S.realtimeStatus=status==="SUBSCRIBED"?"Live updates on":(status==="CHANNEL_ERROR"||status==="TIMED_OUT"?"Reconnecting":status);
       if(S.user&&S.tab==="apps")go();
@@ -565,7 +569,8 @@ function viewBackup(){
 
 /* boot */
 async function boot(){
-  await Promise.all([loadProspects(),loadApps()]);
+  await Promise.all([loadProspects(),loadApps(),loadTenders()]);
+  subscribeRealtime();
   S.tab="prospects";go();
 }
 sb.auth.onAuthStateChange(function(ev,session){
