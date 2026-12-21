@@ -18,7 +18,7 @@
   }
   function requiredFor(app){
     var req=C.requirements.filter(function(r){return r.active&&(app.trades||[]).some(function(t){return patternMatch(r.trade_pattern,t)})});
-    var ids=["insurance-pl","identity-business","tax-utr","employment-status","qual-trade-competence"];
+    var ids=["insurance-pl","identity-business","tax-utr","employment-status","qual-trade-competence","non-circumvention"];
     var universal=ids.map(function(id){return C.controls.find(function(c){return c.id===id})}).filter(Boolean).map(function(c){return {control_id:c.id,requirement_label:c.requirement,expiry_required:c.id==="insurance-pl",condition_note:c.evidence_expected,source:"Core"}});
     return universal.concat(req.map(function(r){return {control_id:r.control_id,requirement_label:r.requirement_label,expiry_required:r.expiry_required,condition_note:r.condition_note,source:"Trade"}}).filter(function(r){return !ids.includes(r.control_id)}));
   }
