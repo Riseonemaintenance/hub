@@ -4,7 +4,7 @@
   if(!window.sb||!window.S) return;
   var baseShell=window.shell, baseGo=window.go;
   var W={rows:[],error:"",busy:false};
-  function el(tag,attrs,text){var n=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){if(k==="class")n.className=attrs[k];else n.setAttribute(k,attrs[k])});if(text!==undefined)n.textContent=text;return n}
+  function el(tag,attrs){var n=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){if(k==="class")n.className=attrs[k];else n.setAttribute(k,attrs[k])});Array.prototype.slice.call(arguments,2).forEach(function(c){if(c==null)return;n.append(c instanceof Node?c:document.createTextNode(String(c)))});return n}
   function field(label,node){var l=el("label",{class:"wa-field"});l.append(el("span",{},label),node);return l}
   function inp(type,placeholder){var n=el("input",{type:type||"text",placeholder:placeholder||""});return n}
   function btn(text,cls,fn){var b=el("button",{class:"wa-btn "+(cls||"")},text);b.onclick=fn;return b}
