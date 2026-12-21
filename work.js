@@ -25,7 +25,7 @@
       save.disabled=true;save.textContent="Saving…";
       var r=await sb.from("riseone_work_assignments").insert({subcontractor_application_id:app.value,job_ref:ref.value.trim()||null,job_title:title.value.trim(),trade:trade.value,site_address:site.value.trim()||null,scheduled_start:start.value?new Date(start.value).toISOString():null,status:status.value});
       if(r.error){alert("Could not save work order: "+r.error.message);save.disabled=false;save.textContent="Save proposed work order";return}
-      await load();render();
+      await load();if(S.tab==="work")window.go();
     });
     form.append(field("Subcontractor application",app),field("Job reference",ref),field("Job title / scope",title),field("Trade to be delivered",trade),field("Site address",site),field("Planned start",start),field("Initial status",status),save);
     host.append(form);
@@ -47,7 +47,7 @@
   function render(){
     var root=el("div",{class:"wa-page"});var head=el("div",{class:"wa-head"});
     head.append(el("div",{},el("h1",{},"Work allocation control"),el("p",{class:"wa-muted"},"No work is released until the database compliance gate accepts the assignment.")));
-    head.append(btn(W.busy?"Refreshing…":"Refresh", "secondary",async function(){await load();render()}));root.append(head);
+    head.append(btn(W.busy?"Refreshing…":"Refresh", "secondary",async function(){await load();if(S.tab==="work")window.go()}));root.append(head);
     if(W.error)root.append(msg("Could not load work orders: "+W.error,"bad"));
     createForm(root);
     var list=el("section",{class:"wa-section"});list.append(el("h2",{},"Work orders ("+W.rows.length+")"));
