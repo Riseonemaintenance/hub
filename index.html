@@ -745,7 +745,15 @@ function viewDash(){
     h("p",null,"Choose a trade to expand its county-by-county lead and readiness counts. Recruit opens the application portal for that county and trade. A lead is not a verified subcontractor; readiness requires compliance checks."),
     tradeCoverageMenus
   );
+  var refreshBtn=h("button",{class:"btn",onclick:async function(){
+    if(S.refreshing)return;
+    refreshBtn.disabled=true;refreshBtn.textContent="Refreshing…";
+    await refreshData(true);
+  }},"Refresh / Sync now");
+  var refreshStatus=h("p",{class:"s","aria-live":"polite"},S.realtimeStatus+(S.lastRefresh?" · Last updated "+S.lastRefresh.toLocaleTimeString("en-GB"):" · Not refreshed yet"));
   return h("div",null,h("h1",null,"Dashboard"),h("p",{class:"lead"},"Your subcontractor prospects at a glance."),
+    h("div",{class:"row-btns",style:"margin-top:0;margin-bottom:10px"},refreshBtn),
+    refreshStatus,
     h("div",{class:"stats"},st(P.length,"Total prospects"),st(ready,"Ready now"),st(portal,"Portal registered"),st(due.length,"Follow-ups due"),st(n+"/48","Counties covered")),
     tradeMenu,tradeCoverage,missMenu,
     due.length?h("h2",{class:"sec"},"Follow-ups due"):null,
