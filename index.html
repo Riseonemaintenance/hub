@@ -530,7 +530,8 @@ function viewCornwall(){
   var leads=S.prospects.filter(function(r){return pick(r,["priority"]).toLowerCase().indexOf("cornwall")>-1;});
   var housing=leads.filter(function(r){return /housing association|social landlord|community housing|housing provider/i.test(pick(r,["prospectType"]));});
   var channels=leads.filter(function(r){return /procurement channel|dynamic purchasing system/i.test(pick(r,["prospectType"]));});
-  var property=leads.filter(function(r){return /property management|holiday-let|letting/i.test(pick(r,["prospectType"]));});
+  var budeUrgent=leads.filter(function(r){return /bude urgent/i.test(pick(r,["priority"]));});
+  var property=leads.filter(function(r){return /property management|holiday-let|letting/i.test(pick(r,["prospectType"])) && !/bude urgent/i.test(pick(r,["priority"]));});
   var contractors=leads.filter(function(r){return /contractor|facilities/i.test(pick(r,["prospectType"]));});
   function group(title,rows){
     return h("section",null,h("h2",{class:"sec"},title+" ("+rows.length+")"),
@@ -551,7 +552,8 @@ function viewCornwall(){
       h("div",{class:"stat"},h("b",null,String(housing.length)),h("span",null,"Housing providers")),
       h("div",{class:"stat"},h("b",null,String(channels.length)),h("span",null,"Procurement routes")),
       h("div",{class:"stat"},h("b",null,String(property.length)),h("span",null,"Property / holiday-let prospects"))),
-    h("div",{class:"msg"},"Next action: check live opportunities and supplier eligibility, then approach each organisation individually. No emails have been sent and no contracts are marked won."),
+    h("div",{class:"msg"},"Bude first: contact the urgent customer targets below about immediate overflow changeovers, short-notice cover, deep cleans and void cleans. These are prospects, not confirmed work. No messages have been sent."),
+    group("Bude urgent cleaning customers - contact first",budeUrgent),
     group("Housing associations and social landlords",housing),
     group("Procurement portals and DPS routes",channels),
     group("Property managers, letting and holiday-let operators",property),
