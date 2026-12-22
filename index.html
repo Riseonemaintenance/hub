@@ -182,7 +182,12 @@ async function loadApps(){
 async function loadTenders(){
   var res=await sb.from("tenders").select("id,source,sector,title,description,buyer,value,deadline,published,cpv,region,url,fit_score,status,notes").order("deadline",{ascending:true,nullsFirst:false});
   if(res.error){S.tendersErr=res.error.message;return false}
-  S.tenders=res.data||[];S.tendersErr="";return true;
+  // RiseOne is currently operating England-only. Hide historic Scottish, Welsh,
+  // Northern Irish and unknown-region records without deleting the database rows.
+  var englishCode=/^(UKC|UKD|UKE|UKF|UKG|UKH|UKI|UKJ|UKK)(\d|$)/i;
+  var englishName=/\b(england|london|cornwall|devon|somerset|dorset|kent|essex|surrey|hampshire|berkshire|oxfordshire|wiltshire|gloucestershire|bristol|herefordshire|worcestershire|staffordshire|warwickshire|shropshire|cheshire|lancashire|cumbria|yorkshire|lincolnshire|nottinghamshire|derbyshire|leicestershire|northamptonshire|bedfordshire|cambridgeshire|norfolk|suffolk|hertfordshire|buckinghamshire|sussex|east midlands|west midlands|north east|north west|south east|south west|east of england)\b/i;
+  S.tenders=(res.data||[]).filter(function(t){var r=String(t.region||"");return englishCode.test(r)||englishName.test(r)});
+  S.tendersErr="";return true;
 }
 async function loadWorkerRuns(){
   var res=await sb.from("riseone_worker_runs").select("id,worker_name,started_at,completed_at,status,fetched,inserted,skipped,source_results,error_message").order("started_at",{ascending:false}).limit(5);
