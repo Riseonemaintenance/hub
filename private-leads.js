@@ -5,7 +5,7 @@ if(!window.sb||!window.S)return;
 var baseShell=window.shell,baseGo=window.go,rows=[],error="",busy=false;
 function el(tag,attrs){var n=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){if(k==="class")n.className=attrs[k];else n.setAttribute(k,attrs[k])});Array.prototype.slice.call(arguments,2).forEach(function(c){if(c==null)return;n.append(c instanceof Node?c:document.createTextNode(String(c)))});return n}
 function btn(label,cls,fn){var b=el("button",{class:"cl-btn "+(cls||""),type:"button"},label);b.onclick=fn;return b}
-async function load(){busy=true;var r=await sb.from("riseone_private_leads").select("id,source,lead_type,title,description,location,region,contact_name,contact_details,url,published_at,deadline,status,fit_score,notes,created_at").order("created_at",{ascending:false}).limit(500);busy=false;if(r.error){error=r.error.message;return false}rows=r.data||[];error="";return true}
+async function load(){busy=true;var r=await sb.from("riseone_private_leads").select("id,source,lead_type,title,description,location,region,contact_name,contact_details,url,published_at,deadline,status,fit_score,notes,created_at").order("created_at",{ascending:false}).limit(500);busy=false;if(r.error){error=r.error.message;return false}rows=r.data||[];error="";S.lastRefresh=new Date();return true}
 window.riseoneRefreshPrivateLeads=load;
 var previousRefresh=window.riseoneRefreshWork;
 window.riseoneRefreshWork=async function(){var a=previousRefresh?await previousRefresh():true;var b=await load();return a&&b};
