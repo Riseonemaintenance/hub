@@ -177,12 +177,16 @@ async function loadWorkerRuns(){
   S.workerRuns=res.data||[];S.workerRunsErr="";return true;
 }
 async function refreshData(showMessage){
-  if(S.refreshing)return;
+  if(S.refreshing)return false;
   S.refreshing=true;
   var results=await Promise.all([loadApps(),loadProspects(),loadTenders(),loadWorkerRuns()]);
-  S.lastRefresh=new Date();S.refreshing=false;
-  if(showMessage){var ok=results.every(Boolean);say(ok?"Updated just now.":(S.appsErr||S.workerRunsErr||"Some data could not be refreshed."),ok?"ok":"err");}
+  if(window.riseoneRefreshWork)results.push(await window.riseoneRefreshWork());
+  S.refreshing=false;
+  var ok=results.every(Boolean);
+  if(ok)S.lastRefresh=new Date();
+  if(showMessage){say(ok?"Whole app refreshed successfully.":(S.appsErr||S.workerRunsErr||"Refresh incomplete: one or more app data sources could not be loaded."),ok?"ok":"err");}
   if(S.user)go();
+  return ok;
 }
 function subscribeRealtime(){
   if(S.realtime){sb.removeChannel(S.realtime);S.realtime=null;}
@@ -756,7 +760,7 @@ function viewDash(){
       say("Refresh failed: "+(err&&err.message?err.message:"Connection error"),"err");
       go();
     }
-  }},"Refresh homepage data");
+  }},"Refresh whole app");
   var refreshStatus=h("p",{class:"s","aria-live":"polite"},S.realtimeStatus+(S.lastRefresh?" · Last updated "+S.lastRefresh.toLocaleTimeString("en-GB"):" · Not refreshed yet"));
   return h("div",null,h("h1",null,"Dashboard"),h("p",{class:"lead"},"Your subcontractor prospects at a glance."),
     h("div",{class:"row-btns",style:"margin-top:0;margin-bottom:10px"},refreshBtn),
@@ -866,7 +870,9 @@ function viewProfit(){
 
 function shell(content){
   var tabs=[["dash","Home"],["cornwall","Cornwall"],["recruitment","Recruit"],["contracts","Contracts"],["profit","Profit check"],["prospects","Prospects"],["apps","Applications"],["backup","Backup"]];
-  var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
+  var stamp=S.lastRefresh?S.lastRefresh.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"medium"}):"Not refreshed successfully yet";
+  var refresh=h("button",{class:"btn ghost",disabled:S.refreshing,onclick:async function(){if(S.refreshing)return;refresh.disabled=true;refresh.textContent="Refreshing whole app…";try{await refreshData(true);}catch(err){S.refreshing=false;say("Whole-app refresh failed: "+(err&&err.message?err.message:"Connection error"),"err");go();}}},S.refreshing?"Refreshing whole app…":"Refresh whole app");
+  var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("span",{class:"s","aria-live":"polite"},"Last successful refresh: "+stamp),h("br"),refresh,h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
   var nv=h("nav",null,tabs.map(function(t){return h("button",{class:S.tab===t[0]?"on":"",onclick:function(){S.tab=t[0];S.q="";go()}},t[1])}));
   var fl=S.flash?h("div",{class:"msg "+S.flash.kind},S.flash.text):null;S.flash=null;
   root.replaceChildren(hd,h("main",null,fl,content),nv);
