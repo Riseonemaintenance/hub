@@ -89,7 +89,11 @@ function viewTenders(){
     ));
   }else if(!S.workerRunsErr){box.append(h("div",{class:"msg"},"Automatic tender monitor is installed; no completed run is recorded yet."));}
   if(!S.tenders.length&&!S.tendersErr)box.append(h("div",{class:"empty"},"No contract opportunities saved yet."));
-  box.append(h("ul",{class:"list"},S.tenders.map(function(t){
+  var sectorFilter=h("select",{"aria-label":"Filter contract opportunities by sector"});
+  sectorFilter.append(h("option",{value:"all"},"All sectors"));
+  Array.from(new Set(S.tenders.map(function(t){return t.sector||"Unclassified"}))).sort().forEach(function(v){sectorFilter.append(h("option",{value:v},v))});
+  box.append(h("div",{class:"field"},h("label",null,"Filter by service sector"),sectorFilter));
+  box.append(h("ul",{class:"list"},S.tenders.filter(function(t){return sectorFilter.value==="all"||(t.sector||"Unclassified")===sectorFilter.value}).map(function(t){
     var deadline=t.deadline?new Date(t.deadline).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"No deadline recorded";
     var amount=typeof t.value==="number"?new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:0}).format(t.value):"Value not stated";
     return h("li",{style:"cursor:default"},
@@ -167,7 +171,7 @@ async function loadApps(){
   S.apps=res.data||[];S.appsErr="";return true;
 }
 async function loadTenders(){
-  var res=await sb.from("tenders").select("id,source,title,description,buyer,value,deadline,published,cpv,region,url,fit_score,status,notes").order("deadline",{ascending:true,nullsFirst:false});
+  var res=await sb.from("tenders").select("id,source,sector,title,description,buyer,value,deadline,published,cpv,region,url,fit_score,status,notes").order("deadline",{ascending:true,nullsFirst:false});
   if(res.error){S.tendersErr=res.error.message;return false}
   S.tenders=res.data||[];S.tendersErr="";return true;
 }
