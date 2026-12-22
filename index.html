@@ -93,21 +93,30 @@ function viewTenders(){
   sectorFilter.append(h("option",{value:"all"},"All sectors"));
   Array.from(new Set(S.tenders.map(function(t){return t.sector||"Unclassified"}))).sort().forEach(function(v){sectorFilter.append(h("option",{value:v},v))});
   box.append(h("div",{class:"field"},h("label",null,"Filter by service sector"),sectorFilter));
-  box.append(h("ul",{class:"list"},S.tenders.filter(function(t){return sectorFilter.value==="all"||(t.sector||"Unclassified")===sectorFilter.value}).map(function(t){
-    var deadline=t.deadline?new Date(t.deadline).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"No deadline recorded";
-    var amount=typeof t.value==="number"?new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:0}).format(t.value):"Value not stated";
-    return h("li",{style:"cursor:default"},
-      h("div",{class:"grow"},
-        h("div",{class:"t"},t.title||"Untitled opportunity"),
-        h("div",{class:"s"},[t.buyer,t.region].filter(Boolean).join(" · ")),
-        h("div",{class:"s"},amount+" · Deadline: "+deadline),
-        h("div",{class:"s"},"Keyword fit: "+(t.fit_score==null?"Not scored":t.fit_score)+"/100 · "+(t.status||"New")),
-        t.notes?h("div",{class:"s"},t.notes):null,
-        t.url?h("div",{class:"acts"},h("a",{class:"mini",href:t.url,target:"_blank",rel:"noopener"},"Open tender notice")):null
-      ),
-      h("span",{class:"tag "+(t.status==="Won"?"Approved":"Pending")},t.status||"New")
-    );
-  })));
+  var tenderList=h("ul",{class:"list"});
+  function drawTenderList(){
+    var rows=S.tenders.filter(function(t){return sectorFilter.value==="all"||(t.sector||"Unclassified")===sectorFilter.value});
+    tenderList.replaceChildren();
+    rows.forEach(function(t){
+      var deadline=t.deadline?new Date(t.deadline).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"No deadline recorded";
+      var amount=typeof t.value==="number"?new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:0}).format(t.value):"Value not stated";
+      tenderList.append(h("li",{style:"cursor:default"},
+        h("div",{class:"grow"},
+          h("div",{class:"t"},t.title||"Untitled opportunity"),
+          h("div",{class:"s"},[t.sector||"Unclassified",t.buyer,t.region].filter(Boolean).join(" · ")),
+          h("div",{class:"s"},amount+" · Deadline: "+deadline),
+          h("div",{class:"s"},"Keyword fit: "+(t.fit_score==null?"Not scored":t.fit_score)+"/100 · "+(t.status||"New")),
+          t.notes?h("div",{class:"s"},t.notes):null,
+          t.url?h("div",{class:"acts"},h("a",{class:"mini",href:t.url,target:"_blank",rel:"noopener"},"Open tender notice")):null
+        ),
+        h("span",{class:"tag "+(t.status==="Won"?"Approved":"Pending")},t.status||"New")
+      ));
+    });
+    if(!rows.length)tenderList.append(h("li",{style:"cursor:default"},h("div",{class:"empty"},"No opportunities in this sector filter.")));
+  }
+  sectorFilter.addEventListener("change",drawTenderList);
+  box.append(tenderList);
+  drawTenderList();
   box.append(h("div",{class:"msg"},"RiseOne bid rule: only proceed where verified subcontractor capacity, buyer eligibility, insurance, cash flow and a positive margin are all confirmed. No tender is marked won unless the buyer awards it."));
   return box;
 }
