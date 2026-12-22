@@ -222,7 +222,8 @@ function subscribeRealtime(){
     "riseone_work_assignments",
     "riseone_admin_data",
     "riseone_admin_backups",
-    "riseone_shared_data"
+    "riseone_shared_data",
+    "riseone_private_leads"
   ].forEach(function(table){
     S.realtime.on("postgres_changes",{event:"*",schema:"public",table:table},function(){
       if(S.changeTimer)clearTimeout(S.changeTimer);
