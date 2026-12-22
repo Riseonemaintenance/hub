@@ -12,6 +12,7 @@
   function appName(a){return a.business_name||a.full_name||a.id}
   function appFor(id){return (S.apps||[]).find(function(a){return a.id===id})}
   async function load(){W.busy=true;var r=await sb.from("riseone_work_assignments").select("*").order("created_at",{ascending:false});W.busy=false;if(r.error){W.error=r.error.message;return false}W.rows=r.data||[];W.error="";return true}
+  window.riseoneRefreshWork=load;
   function createForm(host){
     var form=el("section",{class:"wa-card"});form.append(el("h2",{},"Create work order / proposed allocation"),el("p",{class:"wa-muted"},"Save as Proposed first. The database will refuse Assigned or In progress unless all subcontractor and job/site checks pass."));
     var app=el("select",{});app.append(el("option",{value:""},"Select applicant / subcontractor"));
