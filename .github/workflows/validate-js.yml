@@ -20,10 +20,10 @@ jobs:
           const fs = require('fs');
           const vm = require('vm');
           const html = fs.readFileSync('index.html', 'utf8');
-          const inline = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+          const inline = html.split('<script>').slice(1).map(part => part.split('</script>')[0]);
           if (!inline.length) throw new Error('Inline application script not found');
-          inline.forEach((match, i) => new vm.Script(match[1], {filename: 'index.html inline script ' + (i + 1)}));
-          const assets = [...html.matchAll(/<script[^>]+src=["']\\.\\/([^"']+\\.js)["']/g)].map(match => match[1]);
+          inline.forEach((source, i) => new vm.Script(source, {filename: 'index.html inline script ' + (i + 1)}));
+          const assets = html.split('src="./').slice(1).map(part => part.split('"')[0]).filter(file => file.endsWith('.js'));
           if (!assets.length) throw new Error('No local application JavaScript assets are linked');
           for (const file of assets) {
             if (!fs.existsSync(file)) throw new Error('Linked application asset is missing: ' + file);
