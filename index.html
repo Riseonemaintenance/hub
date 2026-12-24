@@ -77,7 +77,21 @@ function viewTenders(){
     h("p",{class:"s","aria-live":"polite"},S.realtimeStatus+(S.lastRefresh?" · Last updated "+S.lastRefresh.toLocaleTimeString("en-GB"):""))
   );
   var ref=h("button",{class:"btn ghost",onclick:async function(){ref.disabled=true;ref.textContent="Refreshing…";await refreshData(true);ref.disabled=false;ref.textContent="Refresh now";}},"Refresh now");
-  box.append(h("div",{class:"row-btns",style:"margin-top:0"},ref));
+  box.append(h("div",{class:"row-btns",style:"margin-top:0"},ref,
+    h("button",{class:"btn ghost",onclick:async function(){
+      if(!("Notification" in window)){alert("This browser does not support desktop notifications.");return}
+      var permission=await Notification.requestPermission();
+      alert(permission==="granted"?"Won-job notifications are enabled on this device. Keep RiseOne open to receive live alerts.":"Notifications were not enabled. Won jobs will still appear in the Contracts tab.");
+    }},"Enable won-job notifications")));
+  var won=S.tenders.filter(function(t){return String(t.status||"").toLowerCase()==="won"});
+  if(won.length){
+    box.append(h("section",{class:"msg ok",style:"border-left-width:5px"},
+      h("b",null,"CUSTOMER AWARD — YOUR APPROVAL REQUIRED"),
+      h("p",null,won.length+" opportunity/opportunities marked Won. Review the customer award, price, subcontractor capacity and compliance before any dispatch."),
+      won.map(function(t){return h("p",null,h("b",null,t.title||"Untitled opportunity")," · "+[t.buyer,t.region].filter(Boolean).join(" · "))}),
+      h("p",{class:"s"},"No subcontractor dispatch is triggered automatically. You remain in control.")
+    ));
+  }
   if(S.workerRunsErr)box.append(h("div",{class:"msg err"},"Worker status unavailable: "+S.workerRunsErr));
   if(S.workerRuns.length){
     var latest=S.workerRuns[0];
@@ -126,7 +140,7 @@ var ADMIN_EMAIL="riseonemaintenance@proton.me";
 var SB_KEY="sb_publishable_B0nSJI4LAAbkkU0R3TTZag_ZH_6-cD3";
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
 var root=document.getElementById("root");
-var S={user:null,tab:"prospects",prospects:[],loaded:false,apps:[],appsErr:"",tenders:[],tendersErr:"",workerRuns:[],workerRunsErr:"",q:"",flash:null,booted:null,rejectingUnauthorized:false,realtime:null,realtimeStatus:"Connecting",lastRefresh:null,refreshing:false,changeTimer:null};
+var S={user:null,tab:"prospects",prospects:[],loaded:false,apps:[],appsErr:"",tenders:[],tendersErr:"",workerRuns:[],workerRunsErr:"",q:"",flash:null,booted:null,rejectingUnauthorized:false,realtime:null,realtimeStatus:"Connecting",lastRefresh:null,refreshing:false,changeTimer:null,tenderStatusSeen:false,tenderStatuses:{}};
 
 function h(tag,a){
   var e=document.createElement(tag),k,v,kids=Array.prototype.slice.call(arguments,2);
@@ -187,6 +201,20 @@ async function loadTenders(){
   var englishCode=/^(UKC|UKD|UKE|UKF|UKG|UKH|UKI|UKJ|UKK)(\d|$)/i;
   var englishName=/\b(england|london|cornwall|devon|somerset|dorset|kent|essex|surrey|hampshire|berkshire|oxfordshire|wiltshire|gloucestershire|bristol|herefordshire|worcestershire|staffordshire|warwickshire|shropshire|cheshire|lancashire|cumbria|yorkshire|lincolnshire|nottinghamshire|derbyshire|leicestershire|northamptonshire|bedfordshire|cambridgeshire|norfolk|suffolk|hertfordshire|buckinghamshire|sussex|east midlands|west midlands|north east|north west|south east|south west|east of england)\b/i;
   S.tenders=(res.data||[]).filter(function(t){var r=String(t.region||"");return englishCode.test(r)||englishName.test(r)});
+  var nextStatuses={};
+  S.tenders.forEach(function(t){
+    var id=String(t.id),status=String(t.status||"").toLowerCase();
+    nextStatuses[id]=status;
+    if(S.tenderStatusSeen&&status==="won"&&S.tenderStatuses[id]!=="won"){
+      var title="RiseOne has won work";
+      var body=[t.title||"Untitled opportunity",t.buyer,t.region].filter(Boolean).join(" · ")+" — open Contracts to review. No subcontractor has been dispatched.";
+      if("Notification" in window&&Notification.permission==="granted"){
+        try{new Notification(title,{body:body,tag:"riseone-won-"+id})}catch(e){}
+      }
+      S.wonFlash={id:id,title:t.title||"Untitled opportunity",buyer:t.buyer||"",region:t.region||"",at:new Date().toISOString()};
+    }
+  });
+  S.tenderStatuses=nextStatuses;S.tenderStatusSeen=true;
   S.tendersErr="";return true;
 }
 async function loadWorkerRuns(){
