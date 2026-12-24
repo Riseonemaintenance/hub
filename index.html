@@ -299,7 +299,7 @@ function showAuth(note){
 }
 
 function shell(content){
-  var tabs=[["compliance","Compliance"],["recruitment","Recruit"],["prospects","Prospects"],["contracts","Contracts"],["profit","Profit check"],["apps","Applications"],["backup","Backup"]];
+  var tabs=[["compliance","Compliance"],["recruitment","Recruit"],["callout","Call-out"],["prospects","Prospects"],["contracts","Contracts"],["profit","Profit check"],["apps","Applications"],["backup","Backup"]];
   var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("span",{style:"font-size:11px"},S.realtimeStatus+(S.lastRefresh?" · "+S.lastRefresh.toLocaleTimeString("en-GB"):"")),h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
   var nv=h("nav",null,tabs.map(function(t){return h("button",{class:S.tab===t[0]?"on":"",onclick:function(){S.tab=t[0];S.q="";go()}},t[1])}));
   var fl=S.flash?h("div",{class:"msg "+S.flash.kind},S.flash.text):null;S.flash=null;
@@ -309,6 +309,7 @@ function shell(content){
 function go(){
   if(S.tab==="compliance")return shell(viewCompliance());
   if(S.tab==="recruitment")return shell(viewRecruitment());
+  if(S.tab==="callout")return shell(viewCallout());
   if(S.tab==="contracts")return shell(viewTenders());
   if(S.tab==="profit")return shell(viewProfit());
   if(S.tab==="prospects")return shell(viewProspects());
@@ -470,6 +471,41 @@ function viewRecruitment(){
 }
 
 /* prospects */
+/* nationwide emergency call-out engineer pipeline */
+var CALLOUT_SEEDS=[
+ {name:"UK Reactive Maintenance",businessName:"UK Reactive Maintenance",trade:"Plumbing; Gas & Heating; Electrical; Joinery / Boarding-up",county:"UK-wide",phone:"0292 152 0135",email:"support@ukreactivemaintenance.co.uk",website:"https://ukreactivemaintenance.co.uk/",prospectType:"Call-out Engineer Prospect",status:"New",source:"Public company website",notes:"Advertises nationwide 24/7 emergency plumbing, gas/heating, electrical and joinery; public contact email. Ask whether independent local engineers can join their supply chain / whether they would consider reciprocal subcontract capacity."},
+ {name:"Rapid Secure UK",businessName:"Rapid Secure UK",trade:"Boarding-up; Glazing; Locksmith; Property securing",county:"UK-wide (published locations across England, Wales and Scotland)",phone:"0330 433 9637",email:"info@rapidsecureuk.com",website:"https://www.rapidsecureuk.com/",prospectType:"Call-out Engineer Prospect",status:"New",source:"Public company website",notes:"National emergency boarding-up/property securing contractor. Website invites experienced contractors including locksmiths, joiners and glaziers; verify contractor onboarding contact."},
+ {name:"Conasa Group Ltd",businessName:"Conasa Group Ltd",trade:"Plumbing; Heating; Boiler; Electrical heating",county:"UK-wide",phone:"+44 77 7662 7177",email:"network@conasagroupltd.co.uk",website:"https://www.conasagroupltd.co.uk/",prospectType:"Call-out Engineer Prospect",status:"New",source:"Public company website",notes:"Advertises nationwide subcontractor network for accredited engineers, plumbers and heating specialists."},
+ {name:"One Call Response Ltd",businessName:"One Call Response Ltd",trade:"Plumbing; Electrical; Boiler & Gas; Drainage",county:"UK-wide",phone:"07361 586836",email:"bookings@onecallresponse.co.uk",website:"https://onecallresponse.co.uk/",prospectType:"Call-out Engineer Prospect",status:"New",source:"Public company website",notes:"Advertises a nationwide emergency network and a Join Us page. Ask if they onboard additional independent subcontractors or offer partner coverage."},
+ {name:"Nationwide Property Solutions Ltd",businessName:"Nationwide Property Solutions Ltd",trade:"Plumbing; Electrical; Joinery; Roofing; General maintenance",county:"UK-wide",phone:"",email:"info@nationwidepropertysolutions.co.uk",website:"https://nationwidepropertysolutions.co.uk/",prospectType:"Call-out Engineer Prospect",status:"New",source:"Public LinkedIn recruitment post",notes:"Public recruitment post sought UK-wide reactive maintenance subcontractors. Confirm current recruitment status and correct contact details."},
+ {name:"24/7 Emergency Plumbing Limited",businessName:"24/7 Emergency Plumbing Limited",trade:"Emergency plumbing; Drainage; Gas; Heating",county:"Greater London",phone:"+44 7471 875251",email:"",website:"",prospectType:"Call-out Engineer Prospect",status:"New",source:"Public business listing",notes:"London-focused 24/7 emergency plumbing and heating prospect; coverage is regional, not nationwide."},
+ {name:"Boiler and Heating Care",businessName:"Boiler and Heating Care",trade:"Boiler breakdown; Gas; Heating; Plumbing",county:"Greater London",phone:"+44 20 3225 4071",email:"",website:"",prospectType:"Call-out Engineer Prospect",status:"New",source:"Public business listing",notes:"24-hour boiler/heating and plumbing business; confirm engineer capacity and registration."},
+ {name:"First Call Emergency 247 Ltd",businessName:"First Call Emergency 247 Ltd",trade:"Emergency plumbing; Gas; Electrical; Property maintenance",county:"Greater London",phone:"+44 7880 990510",email:"",website:"",prospectType:"Call-out Engineer Prospect",status:"New",source:"Public business listing",notes:"London and surrounding areas; public listing advertises 24/7 emergency trades."},
+ {name:"Boiler Rescue 247 Ltd",businessName:"Boiler Rescue 247 Ltd",trade:"Boiler breakdown; Gas; Heating; Plumbing",county:"West Yorkshire",phone:"+44 7873 345716",email:"",website:"",prospectType:"Call-out Engineer Prospect",status:"New",source:"Public business listing",notes:"Bradford and wider West Yorkshire coverage; 24/7 boiler/heating and plumbing prospect."},
+ {name:"The Emergency Electricians",businessName:"The Emergency Electricians",trade:"Emergency electrical faults",county:"Greater Manchester / Cheshire East",phone:"+44 7703 295654",email:"",website:"",prospectType:"Call-out Engineer Prospect",status:"New",source:"Public business listing",notes:"South Manchester regional 24/7 electrical call-out prospect."},
+ {name:"12 Electrical & Emergency Electrician",businessName:"12 Electrical & Emergency Electrician",trade:"Emergency electrical faults",county:"Cardiff / South Wales",phone:"+44 7847 111570",email:"",website:"",prospectType:"Call-out Engineer Prospect",status:"New",source:"Public business listing",notes:"Cardiff and surrounding South Wales electrical emergency prospect."}
+];
+function viewCallout(){
+ var rows=S.prospects.filter(function(r){return /call-out engineer prospect/i.test(pick(r,["prospectType"]));});
+ var box=h("div",null,h("h1",null,"Nationwide emergency call-out network"),
+  h("p",{class:"lead"},rows.length+" prospects · Plumbing leaks · Boiler breakdowns · Electrical faults · Boarding-up"),
+  h("div",{class:"msg"},"Recruitment only: these are unverified prospects, not approved engineers. Confirm postcode coverage, 24/7 availability, insurance and trade-specific qualifications before allocating any job. Gas work requires current Gas Safe registration; electrical work requires appropriate competence and scheme/qualification evidence."),
+  h("div",{class:"row-btns"},h("button",{class:"btn",onclick:function(){editRecord({_id:uid(),name:"",businessName:"",trade:"",county:"UK-wide",phone:"",email:"",website:"",prospectType:"Call-out Engineer Prospect",status:"New",source:"",notes:""},true)}},"Add call-out prospect"),
+  h("button",{class:"btn ghost",onclick:function(){S.q="";S.tab="callout";go()}},"Refresh list")));
+ var groups={};
+ rows.forEach(function(r){var t=pick(r,["trade"])||"Other";(groups[t]||(groups[t]=[])).push(r)});
+ Object.keys(groups).sort().forEach(function(t){
+  box.append(h("h2",null,t),h("ul",{class:"list"},groups[t].map(function(r){
+   var contact=[pick(r,["county","area"]),pick(r,["phone"]),pick(r,["email"])].filter(Boolean).join(" · ");
+   return h("li",{onclick:function(){editRecord(r,false)}},
+    h("div",null,h("div",{class:"t"},nameOf(r)),h("div",{class:"s"},contact||"Contact details to research"),h("div",{class:"s"},pick(r,["status"])+" · "+pick(r,["source"]))),
+    h("span",{class:"tag"}, "Edit"));
+  })));
+ });
+ if(!rows.length)box.append(h("div",{class:"empty"},"No call-out prospects saved yet."));
+ return box;
+}
+
 function viewProspects(){
   var listBox=h("div");
   function draw(){
