@@ -81,8 +81,23 @@ function viewTenders(){
     h("button",{class:"btn ghost",onclick:async function(){
       if(!("Notification" in window)){alert("This browser does not support desktop notifications.");return}
       var permission=await Notification.requestPermission();
-      alert(permission==="granted"?"Won-job notifications are enabled on this device. Keep RiseOne open to receive live alerts.":"Notifications were not enabled. Won jobs will still appear in the Contracts tab.");
-    }},"Enable won-job notifications")));
+      alert(permission==="granted"?"Contract-award and system alerts are enabled on this device. Keep RiseOne open for live browser alerts.":"Notifications were not enabled. Alerts remain visible in the Contracts tab.");
+    }},"Enable contract and system alerts")));
+  var openAlerts=S.alerts.filter(function(a){return a.status==="open"});
+  if(S.alertsErr)box.append(h("div",{class:"msg err"},"Alerts could not load: "+S.alertsErr));
+  else if(openAlerts.length){
+    var alertPanel=h("section",{class:"msg err",style:"border-left-width:5px"},h("b",null,"ACTION REQUIRED — "+openAlerts.length+" OPEN ALERT"+(openAlerts.length===1?"":"S")));
+    openAlerts.forEach(function(a){
+      var ack=h("button",{class:"btn ghost",style:"min-height:36px;padding:7px 10px;margin-top:6px",onclick:async function(){
+        ack.disabled=true;
+        var saved=await sb.from("riseone_admin_alerts").update({status:"acknowledged",acknowledged_at:new Date().toISOString()}).eq("id",a.id);
+        if(saved.error){ack.disabled=false;say("Could not acknowledge alert: "+saved.error.message,"err");return}
+        await loadAlerts();go();
+      }},"Mark reviewed");
+      alertPanel.append(h("div",{style:"padding:10px 0;border-top:1px solid var(--line);margin-top:8px"},h("b",null,a.title),h("p",null,a.message),h("div",{class:"s"},new Date(a.created_at).toLocaleString("en-GB")+" · "+a.category.replaceAll("_"," ")),ack));
+    });
+    box.append(alertPanel);
+  }else if(!S.alertsErr){box.append(h("div",{class:"msg ok"},"No open system or contract-award alerts."));}
   var won=S.tenders.filter(function(t){return String(t.status||"").toLowerCase()==="won"});
   if(won.length){
     box.append(h("section",{class:"msg ok",style:"border-left-width:5px"},
@@ -140,7 +155,7 @@ var ADMIN_EMAIL="riseonemaintenance@proton.me";
 var SB_KEY="sb_publishable_B0nSJI4LAAbkkU0R3TTZag_ZH_6-cD3";
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
 var root=document.getElementById("root");
-var S={user:null,tab:"prospects",prospects:[],loaded:false,apps:[],appsErr:"",tenders:[],tendersErr:"",workerRuns:[],workerRunsErr:"",q:"",flash:null,booted:null,rejectingUnauthorized:false,realtime:null,realtimeStatus:"Connecting",lastRefresh:null,refreshing:false,changeTimer:null,tenderStatusSeen:false,tenderStatuses:{}};
+var S={user:null,tab:"prospects",prospects:[],loaded:false,apps:[],appsErr:"",tenders:[],tendersErr:"",workerRuns:[],workerRunsErr:"",alerts:[],alertsErr:"",alertIdsSeen:[],alertsSeen:false,q:"",flash:null,booted:null,rejectingUnauthorized:false,realtime:null,realtimeStatus:"Connecting",lastRefresh:null,refreshing:false,changeTimer:null,tenderStatusSeen:false,tenderStatuses:{}};
 
 function h(tag,a){
   var e=document.createElement(tag),k,v,kids=Array.prototype.slice.call(arguments,2);
@@ -210,14 +225,24 @@ async function loadTenders(){
     if(S.tenderStatusSeen&&status==="won"&&S.tenderStatuses[id]!=="won"){
       var title="RiseOne has won work";
       var body=[t.title||"Untitled opportunity",t.buyer,t.region].filter(Boolean).join(" · ")+" — open Contracts to review. No subcontractor has been dispatched.";
-      if("Notification" in window&&Notification.permission==="granted"){
-        try{new Notification(title,{body:body,tag:"riseone-won-"+id})}catch(e){}
-      }
       S.wonFlash={id:id,title:t.title||"Untitled opportunity",buyer:t.buyer||"",region:t.region||"",at:new Date().toISOString()};
     }
   });
   S.tenderStatuses=nextStatuses;S.tenderStatusSeen=true;
   S.tendersErr="";return true;
+}
+async function loadAlerts(){
+  var res=await sb.from("riseone_admin_alerts").select("*").order("created_at",{ascending:false}).limit(50);
+  if(res.error){S.alertsErr=res.error.message;return false}
+  var rows=res.data||[];
+  if(S.alertsSeen&&"Notification" in window&&Notification.permission==="granted"){
+    rows.forEach(function(a){
+      if(a.status==="open"&&S.alertIdsSeen.indexOf(a.id)===-1){
+        try{new Notification(a.title,{body:a.message,tag:"riseone-alert-"+a.id})}catch(e){}
+      }
+    });
+  }
+  S.alerts=rows;S.alertIdsSeen=rows.map(function(a){return a.id});S.alertsSeen=true;S.alertsErr="";return true;
 }
 async function loadWorkerRuns(){
   var res=await sb.from("riseone_worker_runs").select("id,worker_name,started_at,completed_at,status,fetched,inserted,skipped,source_results,error_message").order("started_at",{ascending:false}).limit(5);
@@ -227,7 +252,7 @@ async function loadWorkerRuns(){
 async function refreshData(showMessage){
   if(S.refreshing)return false;
   S.refreshing=true;
-  var results=await Promise.all([loadApps(),loadProspects(),loadTenders(),loadWorkerRuns()]);
+  var results=await Promise.all([loadApps(),loadProspects(),loadTenders(),loadWorkerRuns(),loadAlerts()]);
   if(window.riseoneRefreshWork)results.push(await window.riseoneRefreshWork());
   S.refreshing=false;
   var ok=results.every(Boolean);
@@ -246,6 +271,7 @@ function subscribeRealtime(){
     "subcontractor_applications",
     "tenders",
     "riseone_worker_runs",
+    "riseone_admin_alerts",
     "riseone_compliance_controls",
     "riseone_compliance_assessments",
     "riseone_trade_qualification_requirements",
