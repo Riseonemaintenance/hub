@@ -85,3 +85,28 @@ function viewInsurance(){
  box.append(h("div",{class:"msg"},"Suggested first targets: Preferred, Claims Consortium Group, Acumen Claims, Sedgwick, Prism Claims and ServiceMaster Restore Connect. Their published pages show supplier or contractor-network routes. This is not a guarantee of acceptance or work allocation."));
  return box;
 }
+
+/* Register the Insurance tab in the active app shell. */
+(function(){
+ "use strict";
+ if(!window.S||!window.h||!window.shell||!window.go)return;
+ var baseShell=window.shell,baseGo=window.go;
+ var style=document.createElement("style");
+ style.textContent="nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}nav button{flex:0 0 auto;min-width:94px;white-space:nowrap}";
+ document.head.append(style);
+ window.shell=function(content){
+  baseShell(content);
+  var nav=document.querySelector("nav");
+  if(nav&&!nav.querySelector("[data-insurance-tab]")){
+   var b=document.createElement("button");
+   b.type="button";b.dataset.insuranceTab="1";b.className=S.tab==="insurance"?"on":"";
+   b.textContent="Insurance";
+   b.onclick=function(){S.tab="insurance";S.q="";window.go()};
+   nav.append(b);
+  }
+ };
+ window.go=function(){
+  if(S.tab==="insurance")return window.shell(viewInsurance());
+  return baseGo();
+ };
+})();
