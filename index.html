@@ -818,8 +818,7 @@ function viewDash(){
     due.length?h("ul",{class:"list"},due.map(function(r){return h("li",{onclick:function(){editRecord(r,false)}},h("div",null,h("div",{class:"t"},nameOf(r)),h("div",{class:"s"},"Due "+fmt(followDate(r)))))})):null);
 }
 function viewCornwall(){
-  // Cornwall-wide coverage: keep Bude urgent, but do not limit activity to North Cornwall.
-  // Cornwall Housing is paused and intentionally hidden from this active pipeline.
+  // Cornwall-wide lead pipeline. Keep existing records and exclude paused / prohibited prospects.
   var leads=S.prospects.filter(function(r){
     var nm=nameOf(r).toLowerCase();
     var pr=pick(r,["priority"]).toLowerCase();
@@ -828,42 +827,84 @@ function viewCornwall(){
   var housing=leads.filter(function(r){return /housing association|social landlord|community housing|housing provider/i.test(pick(r,["prospectType"]));});
   var channels=leads.filter(function(r){return /procurement channel|dynamic purchasing system/i.test(pick(r,["prospectType"]));});
   var budeUrgent=leads.filter(function(r){return /bude urgent/i.test(pick(r,["priority"]));});
-  var property=leads.filter(function(r){return /property management|holiday-let|letting/i.test(pick(r,["prospectType"])) && !/bude urgent/i.test(pick(r,["priority"]));});
+  var property=leads.filter(function(r){return /property management|holiday-let|letting|holiday home/i.test(pick(r,["prospectType"])+" "+nameOf(r));});
   var contractors=leads.filter(function(r){return /contractor|facilities/i.test(pick(r,["prospectType"]));});
+  var seen=[];
+  function unique(rows){return rows.filter(function(r){if(seen.indexOf(r)>-1)return false;seen.push(r);return true;});}
+  var groups=[
+    ["Bude urgent customer leads",unique(budeUrgent)],
+    ["Holiday-let, property and letting leads",unique(property)],
+    ["Housing associations and social landlords",unique(housing)],
+    ["Procurement portals and DPS routes",unique(channels)],
+    ["Principal contractors and facilities partners",unique(contractors)]
+  ];
+  var other=unique(leads);
+  if(other.length)groups.push(["Other Cornwall opportunities",other]);
+  function leadCard(r){
+    var nm=nameOf(r);
+    var type=pick(r,["prospectType","leadType","type"])||"Cornwall customer lead";
+    var service=pick(r,["services","service","trade","trades","sector"]);
+    var place=pick(r,["location","town","area","county","postcode"]);
+    var summary=pick(r,["description","summary","notes","opportunity"]);
+    var status=pick(r,["contactStatus","outreachStatus","status","stage"])||"Not contacted";
+    var priority=pick(r,["priority"]);
+    var url=pick(r,["sourceUrl","website","url"]);
+    var email=pick(r,["email","contactEmail"]);
+    var phone=pick(r,["phone","telephone","mobile","contactPhone"]);
+    var contact=pick(r,["contactName","contact","owner","founder"]);
+    var actions=h("div",{class:"row-btns",style:"margin-top:12px;gap:8px"});
+    if(url)actions.append(h("a",{class:"btn ghost",href:url,target:"_blank",rel:"noopener",style:"text-decoration:none;display:inline-flex;align-items:center"},"Open source / website"));
+    if(email)actions.append(h("a",{class:"btn ghost",href:"mailto:"+email,style:"text-decoration:none;display:inline-flex;align-items:center"},"Email"));
+    if(phone)actions.append(h("a",{class:"btn ghost",href:"tel:"+phone.replace(/[^0-9+]/g,""),style:"text-decoration:none;display:inline-flex;align-items:center"},"Call"));
+    var card=h("article",{style:"background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0 14px"});
+    card.append(
+      h("div",{style:"display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"},
+        h("div",{style:"font-size:21px;font-weight:800;line-height:1.2;max-width:100%"} ,nm),
+        h("span",{style:"border:1px solid var(--orange);color:var(--orange);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800;white-space:normal"},type)
+      ),
+      service?h("p",{style:"font-size:17px;color:var(--muted);margin:12px 0 6px"},service):null,
+      summary?h("p",{style:"color:var(--muted);margin:8px 0 12px;white-space:pre-wrap"},summary):null,
+      h("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"},
+        place?h("span",{class:"tag"},place):null,
+        h("span",{class:"tag "+(/won|interested/i.test(status)?"Approved":/not contacted|new|pending/i.test(status)?"Pending":"")},status),
+        priority?h("span",{class:"tag Pending"},priority):null
+      ),
+      contact?h("p",{class:"s",style:"margin:10px 0 0"},"Contact: "+contact):null,
+      email?h("p",{class:"s",style:"margin:4px 0 0;word-break:break-word"},"Email: "+email):null,
+      phone?h("p",{class:"s",style:"margin:4px 0 0"},"Phone: "+phone):null,
+      actions.childNodes.length?actions:null,
+      h("p",{class:"s",style:"margin:12px 0 0"},"Lead record only — demand, availability and any contract award must be confirmed.")
+    );
+    return card;
+  }
   function group(title,rows){
-    return h("section",null,h("h2",{class:"sec"},title+" ("+rows.length+")"),
-      rows.length?h("ul",{class:"list"},rows.map(function(r){
-        var url=pick(r,["sourceUrl","website","url"]);
-        return h("li",{onclick:function(){editRecord(r,false)}},
-          h("div",{class:"grow"},h("div",{class:"t"},nameOf(r)),h("div",{class:"s"},pick(r,["trade","trades"])+" · "+pick(r,["status"])),
-            h("div",{class:"s"},pick(r,["notes"])) ,
-            url?h("div",{class:"acts"},h("a",{class:"mini",href:url,target:"_blank",rel:"noopener",onclick:function(e){e.stopPropagation()}},"Open source / website")):null),
-          h("span",{class:"tag Pending"},pick(r,["prospectType"])||"Prospect"));
-      })):h("div",{class:"empty"},"No records in this group yet."));
+    return h("section",{style:"margin-top:22px"},
+      h("h2",{class:"sec"},title+" ("+rows.length+")"),
+      rows.length?rows.map(leadCard):h("div",{class:"empty"},"No records in this group yet.")
+    );
   }
   return h("div",null,
-    h("h1",null,"Cornwall-wide pipeline"),
-    h("p",{class:"lead"},"All of Cornwall is in scope: North, South, East, West and Central Cornwall. Bude remains an urgent priority, but no other part of the county is secondary. Cornwall Housing is paused and excluded. All records below are prospects or procurement routes, not awarded work."),
+    h("h1",null,"Cornwall-wide customer pipeline"),
+    h("p",{class:"lead"},"All of Cornwall is in scope: North, South, East, West and Central Cornwall. Bude remains an urgent priority. Cornwall Housing and Cornwall Council remain excluded. Every opportunity is shown as a lead card; prospects are not confirmed customers or awarded work."),
     h("div",{class:"stats"},
-      h("div",{class:"stat"},h("b",null,String(leads.length)),h("span",null,"Cornwall pipeline records")),
-      h("div",{class:"stat"},h("b",null,String(housing.length)),h("span",null,"Housing providers")),
-      h("div",{class:"stat"},h("b",null,String(channels.length)),h("span",null,"Procurement routes")),
-      h("div",{class:"stat"},h("b",null,String(property.length)),h("span",null,"Property / holiday-let prospects"))),
-    h("div",{class:"msg"},"Bude remains the immediate priority for available cleaning capacity. The customer-development and subcontractor-matching plan covers the whole county equally: holiday lets, Airbnb changeovers, residential and weekly cleans, end-of-tenancy and deep cleans, communal and commercial cleaning, plus qualified property maintenance. Prospects are not confirmed customers or awarded work."),
-    h("section",null,
+      h("div",{class:"stat"},h("b",null,String(leads.length)),h("span",null,"Cornwall leads")),
+      h("div",{class:"stat"},h("b",null,String(budeUrgent.length)),h("span",null,"Bude priority")),
+      h("div",{class:"stat"},h("b",null,String(property.length)),h("span",null,"Holiday-let / property")),
+      h("div",{class:"stat"},h("b",null,String(housing.length+channels.length+contractors.length)),h("span",null,"Other organisations / routes"))),
+    h("div",{class:"msg"},"Bude is the immediate priority for available cleaning capacity. The county-wide pipeline covers holiday lets, Airbnb changeovers, residential and weekly cleans, end-of-tenancy and deep cleans, communal and commercial cleaning, plus qualified property maintenance. Contact details and source links are shown only where present in the saved record."),
+    h("section",{style:"margin-top:20px"},
       h("h2",{class:"sec"},"Cornwall area coverage"),
-      h("p",{class:"s"},"This is the county-wide coverage plan, not a claim that leads or verified subcontractors are already present in every town."),
-      h("ul",{class:"list"},
-        ["North Cornwall — Bude, Stratton, Wadebridge, Padstow, Newquay, Camelford, Launceston and surrounding villages.",
+      h("p",{class:"s"},"Coverage plan only — this does not claim that leads or verified subcontractors are already present in every town."),
+      h("div",{class:"stats"},
+        ["North Cornwall — Bude, Stratton, Wadebridge, Padstow, Newquay, Camelford and Launceston.",
          "South Cornwall — Truro, Falmouth, Penryn, Helston, Porthleven and the Lizard.",
-         "West Cornwall — Penzance, St Ives, Hayle, Camborne, Redruth and surrounding communities.",
-         "East Cornwall — Saltash, Liskeard, Callington, Torpoint and surrounding communities.",
-         "Central Cornwall — Bodmin, St Austell, Lostwithiel, St Blazey and surrounding communities."
-        ].map(function(area){return h("li",{style:"cursor:default"},area)}))
+         "West Cornwall — Penzance, St Ives, Hayle, Camborne and Redruth.",
+         "East Cornwall — Saltash, Liskeard, Callington and Torpoint.",
+         "Central Cornwall — Bodmin, St Austell, Lostwithiel and St Blazey."
+        ].map(function(area){return h("div",{class:"stat",style:"text-align:left"},h("span",null,area))}))
     ),
-    h("section",null,
+    h("section",{style:"margin-top:20px"},
       h("h2",{class:"sec"},"All RiseOne service sectors — Cornwall-wide"),
-      h("p",{class:"s"},"Customer and subcontractor prospecting is open across North, South, East, West and Central Cornwall. These are service lines RiseOne can source and coordinate through suitably qualified, insured and approved subcontractors; listing a service does not mean local capacity is already verified."),
       h("ul",{class:"list"},[
         "Cleaning: commercial, residential, social-housing (where eligible), offices, communal areas, schools, deep cleans, end-of-tenancy, builders' cleans, windows and specialist cleaning where competent.",
         "Holiday accommodation: Airbnb and holiday-let changeovers, housekeeping, linen supply, laundry, bed-making, guest-ready inspections and emergency turnover support.",
@@ -873,19 +914,17 @@ function viewCornwall(){
         "Electrical: testing, inspection, repairs, installations, emergency response and electrical maintenance by appropriately qualified and registered contractors.",
         "Carpentry and joinery: doors, frames, locks, kitchens, timber repairs, flooring, furniture and fit-out.",
         "Painting and decorating: internal/external decoration, preparation, finishes, communal areas and refurbishment.",
-        "Roofing and building envelope: roof repairs, guttering, fascias, soffits, weatherproofing and associated fabric repairs.",
+        "Roofing and building envelope: roof repairs, guttering, fascias, soffits and weatherproofing.",
         "Drainage: blocked drains, clearance, repairs, CCTV surveys and planned drainage maintenance.",
         "Waste and environmental services: general waste, bulky waste, clearance, recycling, fly-tip removal and compliant disposal.",
         "Related facilities and property services: compliance support, access solutions, lifts and specialist systems through approved supply-chain partners."
       ].map(function(service){return h("li",{style:"cursor:default"},service)}))
     ),
-    group("Bude urgent cleaning customers - contact first",budeUrgent),
-    group("Housing associations and social landlords",housing),
-    group("Procurement portals and DPS routes",channels),
-    group("Property managers, letting and holiday-let operators",property),
-    group("Principal contractors and facilities partners",contractors)
+    groups.map(function(g){return group(g[0],g[1])}),
+    h("div",{class:"msg"},"RiseOne bid rule: verify buyer demand, scope, subcontractor capacity, qualifications, insurance, cash flow and margin before any bid or commitment. No customer is contacted and no work is accepted automatically.")
   );
 }
+
 function viewProfit(){
   var fields=[
     ["subbie","Subcontractor delivery cost (£)",500],
