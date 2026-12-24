@@ -14,15 +14,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check application JavaScript syntax
+      - name: Check every application JavaScript file
         run: |
-          node -e "const fs=require('fs'); const vm=require('vm'); const html=fs.readFileSync('index.html','utf8'); const match=html.match(/<script>([\\s\\S]*?)<\\/script>/); if(!match) throw new Error('Inline application script not found'); new vm.Script(match[1]); new vm.Script(fs.readFileSync('compliance.js','utf8')); new vm.Script(fs.readFileSync('work.js','utf8')); new vm.Script(fs.readFileSync('cleaner-leads.js','utf8')); new vm.Script(fs.readFileSync('operations-board.js','utf8')); new vm.Script(fs.readFileSync('reactive-cleaning.js','utf8')); console.log('All RiseOne JavaScript files parse successfully.');"
-      - name: Confirm feature assets are linked
+          node <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const inline = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+          if (!inline.length) throw new Error('Inline application script not found');
+          inline.forEach((match, i) => new vm.Script(match[1], {filename: 'index.html inline script ' + (i + 1)}));
+          const assets = [...html.matchAll(/<script[^>]+src=["']\\.\\/([^"']+\\.js)["']/g)].map(match => match[1]);
+          if (!assets.length) throw new Error('No local application JavaScript assets are linked');
+          for (const file of assets) {
+            if (!fs.existsSync(file)) throw new Error('Linked application asset is missing: ' + file);
+            new vm.Script(fs.readFileSync(file, 'utf8'), {filename: file});
+          }
+          console.log('Parsed inline app code and ' + assets.length + ' linked JavaScript assets: ' + assets.join(', '));
+          NODE
+      - name: Confirm required app styles are linked
         run: |
-          grep -q './compliance.js' index.html
-          grep -q './work.js' index.html
           grep -q './compliance.css' index.html
           grep -q './work.css' index.html
-          grep -q './cleaner-leads.js' index.html
-          grep -q './operations-board.js' index.html
-          grep -q './reactive-cleaning.js' index.html
