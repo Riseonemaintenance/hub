@@ -32,12 +32,31 @@
     host.append(form);
   }
   async function assign(row){
-    var evidence=window.prompt("JOB / SITE COMPLIANCE REVIEW\n\nEnter the evidence reference or concise notes confirming the site-specific review is complete: risk assessment / method statement, asbestos information where relevant, access and induction, safeguarding where applicable, permits, customer requirements and emergency arrangements. Do not enter personal sensitive data.");
+    if(!window.confirm("CUSTOMER AWARD CHECK\n\nHas the customer formally awarded this exact job to RiseOne, and have the scope, price, payment terms and start date been agreed? Do not allocate work based on an enquiry or unaccepted quote."))return;
+    var award=window.prompt("Enter the customer award / purchase-order reference, or concise notes recording who confirmed the award and when. Do not include passwords or sensitive personal data.");
+    if(!award||!award.trim()){alert("Assignment stopped. Record the customer award confirmation first.");return}
+    var evidence=window.prompt("JOB / SITE COMPLIANCE REVIEW\n\nEnter the evidence reference or concise notes confirming the site-specific review is complete: risk assessment / method statement, asbestos information where relevant, access and induction, safeguarding where applicable, permits, customer requirements and emergency arrangements.");
     if(!evidence||!evidence.trim()){alert("Assignment not made. Job/site compliance evidence is required.");return}
-    if(!window.confirm("You confirm that the site/job compliance review has actually been completed and checked. Continue to assign this subcontractor? The database will re-check all mandatory compliance and trade qualifications."))return;
-    var r=await sb.from("riseone_work_assignments").update({status:"Assigned",site_compliance_status:"Compliant",site_compliance_verified_by:S.user.email,site_compliance_verified_at:new Date().toISOString(),site_compliance_evidence:evidence.trim(),assigned_by:S.user.email,assigned_at:new Date().toISOString()}).eq("id",row.id);
+    if(!window.confirm("You confirm that the customer award and commercial terms are recorded, and the site/job compliance review has actually been completed and checked. Continue? The database will re-check mandatory subcontractor compliance and trade qualifications."))return;
+    var combined="CUSTOMER AWARD: "+award.trim()+"\nSITE / JOB CHECK: "+evidence.trim();
+    var r=await sb.from("riseone_work_assignments").update({status:"Assigned",site_compliance_status:"Compliant",site_compliance_verified_by:S.user.email,site_compliance_verified_at:new Date().toISOString(),site_compliance_evidence:combined,assigned_by:S.user.email,assigned_at:new Date().toISOString()}).eq("id",row.id);
     if(r.error){alert("ASSIGNMENT BLOCKED BY THE COMPLIANCE GATE:\n\n"+r.error.message+"\n\nResolve the missing or expired evidence in Compliance, then try again.");return}
     await load();if(S.tab==="work")window.go();
+  }
+  function prepareDispatch(row){
+    var a=appFor(row.subcontractor_application_id)||{};
+    var email=String(a.email||a.contact_email||a.business_email||"").trim();
+    if(!email)email=String(window.prompt("Enter the verified subcontractor business email address for this dispatch draft:")||"").trim();
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){alert("A valid subcontractor email address is required. No dispatch has been sent.");return}
+    var subject="RiseOne work order — "+(row.job_ref||row.job_title||"Job");
+    var body="Hello "+(a.business_name||a.full_name||"")+",\n\nRiseOne is preparing the following work order for your acceptance. Please reply to confirm availability and acceptance before attending. Do not contact the end customer directly.\n\nJob: "+(row.job_title||"")+
+      "\nTrade: "+(row.trade||"")+"\nSite: "+(row.site_address||"To be confirmed")+
+      "\nPlanned start: "+(row.scheduled_start?new Date(row.scheduled_start).toLocaleString("en-GB"):"To be agreed")+
+      "\nReference: "+(row.job_ref||"To be confirmed")+
+      "\n\nPlease confirm the scope, availability, any access requirements and that your required insurance/qualifications remain current. Do not start until RiseOne confirms the final instruction in writing.\n\nRegards,\nRiseOne Maintenance";
+    var href="mailto:"+encodeURIComponent(email)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+    window.location.href=href;
+    alert("A dispatch email draft has been opened in your email app. It has NOT been sent. Check the recipient, job details and agreed subcontractor pay before sending.");
   }
   async function changeStatus(row,status){
     if(status==="In progress"&&!confirm("Start work? The database will re-check subcontractor and job/site compliance."))return;
@@ -60,7 +79,10 @@
       if(r.suspension_reason)card.append(msg(r.suspension_reason,"bad"));
       var actions=el("div",{class:"wa-actions"});
       if(r.status==="Proposed"||r.status==="Draft")actions.append(btn("Assign — run compliance gate","",function(){assign(r)}));
-      if(r.status==="Assigned")actions.append(btn("Mark In progress","",function(){changeStatus(r,"In progress")}));
+      if(r.status==="Assigned"){
+        actions.append(btn("Prepare subcontractor dispatch","",function(){prepareDispatch(r)}));
+        actions.append(btn("Mark In progress","",function(){changeStatus(r,"In progress")}));
+      }
       if(r.status==="Assigned"||r.status==="In progress")actions.append(btn("Suspend","danger",function(){changeStatus(r,"Suspended")}));
       if(["Draft","Proposed","Assigned","Suspended"].includes(r.status))actions.append(btn("Cancel","secondary",function(){changeStatus(r,"Cancelled")}));
       card.append(actions);list.append(card);
