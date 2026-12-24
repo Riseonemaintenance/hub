@@ -180,7 +180,11 @@ async function loadProspects(){
   if(res.error){S.loaded=false;say("Couldn't load your prospects: "+res.error.message,"err");return}
   var p=res.data&&Array.isArray(res.data.payload)?res.data.payload:[];
   S.prospects=p.map(function(r){if(!r._id)r._id=r.id||uid();return r});
-  S.loaded=true;return true;
+  var added=false;
+  CALLOUT_SEEDS.forEach(function(seed){var exists=S.prospects.some(function(r){return String(pick(r,["name","businessName","business_name"])).toLowerCase()===seed.name.toLowerCase()||String(pick(r,["email"])).toLowerCase()===seed.email.toLowerCase()&&seed.email;});if(!exists){var item=Object.assign({_id:uid()},seed);S.prospects.push(item);added=true;}});
+  S.loaded=true;
+  if(added){var seeded=await saveProspects();if(!seeded)say("Call-out prospects are visible but could not be saved to the shared register. Check Supabase permissions and retry.","err");}
+  return true;
 }
 async function saveProspects(){
   if(!S.loaded){say("Prospects haven't loaded, so nothing was saved. Reload and try again.","err");return false}
