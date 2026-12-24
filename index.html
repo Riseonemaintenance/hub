@@ -327,7 +327,7 @@ function showAuth(note){
 }
 
 function shell(content){
-  var tabs=[["compliance","Compliance"],["recruitment","Recruit"],["callout","Call-out"],["prospects","Prospects"],["contracts","Contracts"],["profit","Profit check"],["apps","Applications"],["backup","Backup"]];
+  var tabs=[["compliance","Compliance"],["recruitment","Recruit"],["callout","Call-out"],["insurance","Insurance"],["prospects","Prospects"],["contracts","Contracts"],["profit","Profit check"],["apps","Applications"],["backup","Backup"]];
   var hd=h("header",null,logo(),h("div",{class:"who"},S.user.email,h("br"),h("span",{style:"font-size:11px"},S.realtimeStatus+(S.lastRefresh?" · "+S.lastRefresh.toLocaleTimeString("en-GB"):"")),h("br"),h("button",{onclick:async function(){await sb.auth.signOut()}},"Sign out")));
   var nv=h("nav",null,tabs.map(function(t){return h("button",{class:S.tab===t[0]?"on":"",onclick:function(){S.tab=t[0];S.q="";go()}},t[1])}));
   var fl=S.flash?h("div",{class:"msg "+S.flash.kind},S.flash.text):null;S.flash=null;
@@ -338,6 +338,7 @@ function go(){
   if(S.tab==="compliance")return shell(viewCompliance());
   if(S.tab==="recruitment")return shell(viewRecruitment());
   if(S.tab==="callout")return shell(viewCallout());
+  if(S.tab==="insurance")return shell(viewInsurance());
   if(S.tab==="contracts")return shell(viewTenders());
   if(S.tab==="profit")return shell(viewProfit());
   if(S.tab==="prospects")return shell(viewProspects());
@@ -1150,6 +1151,7 @@ function viewBackup(){
 </script>
 <script src="./compliance.js"></script>
 <script src="./work.js"></script>
+<script src="./insurance.js"></script>
 <script src="./cleaner-leads.js"></script>
 <script src="./operations-board.js"></script>
 <script src="./reactive-cleaning.js"></script>
