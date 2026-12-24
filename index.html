@@ -794,7 +794,8 @@ function viewCornwall(){
   // Cornwall Housing is paused and intentionally hidden from this active pipeline.
   var leads=S.prospects.filter(function(r){
     var nm=nameOf(r).toLowerCase();
-    return pick(r,["priority"]).toLowerCase().indexOf("cornwall")>-1 && nm.indexOf("cornwall housing")===-1;
+    var pr=pick(r,["priority"]).toLowerCase();
+    return pr.indexOf("cornwall")>-1 && nm.indexOf("cornwall housing")===-1 && nm.indexOf("cornwall council")===-1 && nm.indexOf("ccs")===-1;
   });
   var housing=leads.filter(function(r){return /housing association|social landlord|community housing|housing provider/i.test(pick(r,["prospectType"]));});
   var channels=leads.filter(function(r){return /procurement channel|dynamic purchasing system/i.test(pick(r,["prospectType"]));});
@@ -831,6 +832,29 @@ function viewCornwall(){
          "East Cornwall — Saltash, Liskeard, Callington, Torpoint and surrounding communities.",
          "Central Cornwall — Bodmin, St Austell, Lostwithiel, St Blazey and surrounding communities."
         ].map(function(area){return h("li",{style:"cursor:default"},area)}))
+    ),
+    h("section",null,
+      h("h2",{class:"sec"},"All RiseOne service sectors — Cornwall-wide"),
+      h("p",{class:"s"},"Customer and subcontractor prospecting is open across North, South, East, West and Central Cornwall. These are service lines RiseOne can source and coordinate through suitably qualified, insured and approved subcontractors; listing a service does not mean local capacity is already verified."),
+      h("ul",{class:"list"},[
+        "Cleaning: commercial, residential, social-housing (where eligible), offices, communal areas, schools, deep cleans, end-of-tenancy, builders' cleans, windows and specialist cleaning where competent.",
+        "Holiday accommodation: Airbnb and holiday-let changeovers, housekeeping, linen supply, laundry, bed-making, guest-ready inspections and emergency turnover support.",
+        "Caravan and holiday parks: multi-trade site maintenance, static caravans, static homes, lodges, park homes, mobile homes and residential parks; unit refurbishment, changeovers, seasonal opening/closing and response cover.",
+        "Property maintenance: planned and reactive repairs, voids, make-good works, inspections, minor works and building fabric repairs.",
+        "Plumbing, heating and gas: plumbing repairs, installations, hot-water systems, heating maintenance, boiler services and gas work by appropriately registered engineers.",
+        "Electrical: testing, inspection, repairs, installations, emergency response and electrical maintenance by appropriately qualified and registered contractors.",
+        "Carpentry and joinery: doors, frames, locks, kitchens, timber repairs, flooring, furniture and fit-out.",
+        "Painting and decorating: internal/external decoration, preparation, finishes, communal areas and refurbishment.",
+        "Roofing and building envelope: roof repairs, guttering, fascias, soffits, weatherproofing and associated fabric repairs.",
+        "Drainage: blocked drains, clearance, repairs, CCTV surveys and planned drainage maintenance.",
+        "Grounds and external services: grass cutting, landscaping, hedge work, tree work by competent providers, paths, fencing, external cleaning and winter services.",
+        "Fire safety: fire-door inspection/maintenance, fire stopping, alarms, emergency lighting and passive/active fire protection through competent specialists.",
+        "Water hygiene: Legionella risk assessment, monitoring, sampling, flushing and remedial works through competent specialists.",
+        "HVAC and mechanical services: ventilation, air conditioning, plant maintenance, extract systems and mechanical repairs.",
+        "Pest control: inspection, prevention and treatment by appropriately trained and insured providers.",
+        "Waste and environmental services: general waste, bulky waste, clearance, recycling, fly-tip removal and compliant disposal.",
+        "Related facilities and property services: compliance support, access solutions, lifts and specialist systems through approved supply-chain partners."
+      ].map(function(service){return h("li",{style:"cursor:default"},service)}))
     ),
     group("Bude urgent cleaning customers - contact first",budeUrgent),
     group("Housing associations and social landlords",housing),
