@@ -181,7 +181,7 @@ async function loadProspects(){
   var p=res.data&&Array.isArray(res.data.payload)?res.data.payload:[];
   S.prospects=p.map(function(r){if(!r._id)r._id=r.id||uid();return r});
   var added=false;
-  CALLOUT_SEEDS.forEach(function(seed){var exists=S.prospects.some(function(r){return String(pick(r,["name","businessName","business_name"])).toLowerCase()===seed.name.toLowerCase()||String(pick(r,["email"])).toLowerCase()===seed.email.toLowerCase()&&seed.email;});if(!exists){var item=Object.assign({_id:uid()},seed);S.prospects.push(item);added=true;}});
+  CALLOUT_SEEDS.forEach(function(seed){var exists=S.prospects.some(function(r){return String(pick(r,["name","businessName","business_name"])).toLowerCase()===seed.name.toLowerCase()||String(pick(r,["email"])).toLowerCase()===seed.email.toLowerCase()&&seed.email;});if(!exists){var item=Object.assign({_id:uid()},seed);if(seed.email&&["support@ukreactivemaintenance.co.uk","info@rapidsecureuk.com","network@conasagroupltd.co.uk","bookings@onecallresponse.co.uk","info@nationwidepropertysolutions.co.uk"].indexOf(seed.email.toLowerCase())>-1){item.status="Contacted";item.outreachStatus="Email sent";item.contactedAt="2026-12-24";}S.prospects.push(item);added=true;}});
   S.loaded=true;
   if(added){var seeded=await saveProspects();if(!seeded)say("Call-out prospects are visible but could not be saved to the shared register. Check Supabase permissions and retry.","err");}
   return true;
