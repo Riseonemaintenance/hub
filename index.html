@@ -188,13 +188,14 @@ function pick(r,keys){for(var i=0;i<keys.length;i++){var v=r[keys[i]];if(Array.i
 function nameOf(r){return pick(r,["name","fullName","full_name","businessName","business_name","company","contact","title"])||"Unnamed"}
 function subOf(r){return [pick(r,["trades","trade","service","services"]),pick(r,["county","area","location","city","postcode"])].filter(Boolean).join(", ")}
 function statusOf(r){return pick(r,["status","stage"])}
+function isExcludedProspect(r){var s=JSON.stringify(r||{}).toLowerCase();return s.includes("cornwall housing")||/\\bccs\\b/.test(s)||s.includes("corserv");}
 
 /* ---------- data ---------- */
 async function loadProspects(){
   var res=await sb.from("riseone_data").select("payload").eq("owner_id",S.user.id).maybeSingle();
   if(res.error){S.loaded=false;say("Couldn't load your prospects: "+res.error.message,"err");return}
   var p=res.data&&Array.isArray(res.data.payload)?res.data.payload:[];
-  S.prospects=p.map(function(r){if(!r._id)r._id=r.id||uid();return r});
+  S.prospects=p.map(function(r){if(!r._id)r._id=r.id||uid();return r}).filter(function(r){return !isExcludedProspect(r)});
   var added=false;
   CALLOUT_SEEDS.forEach(function(seed){var exists=S.prospects.some(function(r){return String(pick(r,["name","businessName","business_name"])).toLowerCase()===seed.name.toLowerCase()||String(pick(r,["email"])).toLowerCase()===seed.email.toLowerCase()&&seed.email;});if(!exists){var item=Object.assign({_id:uid()},seed);if(seed.email&&["support@ukreactivemaintenance.co.uk","info@rapidsecureuk.com","network@conasagroupltd.co.uk","bookings@onecallresponse.co.uk","info@nationwidepropertysolutions.co.uk"].indexOf(seed.email.toLowerCase())>-1){item.status="Contacted";item.outreachStatus="Email sent";item.contactedAt="2026-12-24";}S.prospects.push(item);added=true;}});
   S.loaded=true;
@@ -203,7 +204,7 @@ async function loadProspects(){
 }
 async function saveProspects(){
   if(!S.loaded){say("Prospects haven't loaded, so nothing was saved. Reload and try again.","err");return false}
-  var res=await sb.from("riseone_data").upsert({owner_id:S.user.id,payload:S.prospects,updated_at:new Date().toISOString()});
+  S.prospects=S.prospects.filter(function(r){return !isExcludedProspect(r)});\n  var res=await sb.from("riseone_data").upsert({owner_id:S.user.id,payload:S.prospects,updated_at:new Date().toISOString()});
   if(res.error){say("Save failed: "+res.error.message,"err");return false}
   return true;
 }
@@ -430,8 +431,8 @@ async function viewCompliance(){
 
 /* subcontractor recruitment channels */
 function viewRecruitment(){
-  var rows=S.prospects.filter(function(r){return /subcontractor recruitment (channel|prospect)/i.test(pick(r,["prospectType"]));});
-  var recruitment=S.prospects.filter(function(r){return /subcontractor/i.test(pick(r,["prospectType"])) && !/recruitment channel/i.test(pick(r,["prospectType"]));});
+  var rows=S.prospects.filter(function(r){return !isExcludedProspect(r)&&/subcontractor recruitment (channel|prospect)/i.test(pick(r,["prospectType"]));});
+  var recruitment=S.prospects.filter(function(r){return !isExcludedProspect(r)&&/subcontractor/i.test(pick(r,["prospectType"])) && !/recruitment channel/i.test(pick(r,["prospectType"]));});
   function countyHit(value,county){
     var v=String(value||"").toLowerCase();
     if(v.indexOf(county.toLowerCase())>-1)return true;
@@ -515,7 +516,7 @@ var CALLOUT_SEEDS=[
  {name:"12 Electrical & Emergency Electrician",businessName:"12 Electrical & Emergency Electrician",trade:"Emergency electrical faults",county:"Cardiff / South Wales",phone:"+44 7847 111570",email:"",website:"",prospectType:"Call-out Engineer Prospect",status:"New",source:"Public business listing",notes:"Cardiff and surrounding South Wales electrical emergency prospect."}
 ];
 function viewCallout(){
- var rows=S.prospects.filter(function(r){return /call-out engineer prospect/i.test(pick(r,["prospectType"]));});
+ var rows=S.prospects.filter(function(r){return !isExcludedProspect(r)&&/call-out engineer prospect/i.test(pick(r,["prospectType"]));});
  var box=h("div",null,h("h1",null,"Nationwide emergency call-out network"),
   h("p",{class:"lead"},rows.length+" prospects · Plumbing leaks · Boiler breakdowns · Electrical faults · Boarding-up"),
   h("div",{class:"msg"},"Recruitment only: these are unverified prospects, not approved engineers. Confirm postcode coverage, 24/7 availability, insurance and trade-specific qualifications before allocating any job. Gas work requires current Gas Safe registration; electrical work requires appropriate competence and scheme/qualification evidence."),
@@ -539,7 +540,7 @@ function viewProspects(){
   var listBox=h("div");
   function draw(){
     var q=S.q.trim().toLowerCase();
-    var rows=S.prospects.filter(function(r){return !q||JSON.stringify(r).toLowerCase().indexOf(q)>-1});
+    var rows=S.prospects.filter(function(r){return !isExcludedProspect(r)&&(!q||JSON.stringify(r).toLowerCase().indexOf(q)>-1)});
     listBox.replaceChildren(rows.length?h("ul",{class:"list"},rows.map(function(r){
       var st=statusOf(r);
       return h("li",{onclick:function(){editRecord(r,false)}},
