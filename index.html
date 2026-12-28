@@ -188,7 +188,7 @@ function pick(r,keys){for(var i=0;i<keys.length;i++){var v=r[keys[i]];if(Array.i
 function nameOf(r){return pick(r,["name","fullName","full_name","businessName","business_name","company","contact","title"])||"Unnamed"}
 function subOf(r){return [pick(r,["trades","trade","service","services"]),pick(r,["county","area","location","city","postcode"])].filter(Boolean).join(", ")}
 function statusOf(r){return pick(r,["status","stage"])}
-function isExcludedProspect(r){var s=JSON.stringify(r||{}).toLowerCase();return s.includes("cornwall housing")||/\\bccs\\b/.test(s)||s.includes("corserv");}
+function isExcludedProspect(r){var s=JSON.stringify(r||{}).toLowerCase();return s.includes("cornwall housing")||/\bccs\b/.test(s)||s.includes("corserv");}
 
 /* ---------- data ---------- */
 async function loadProspects(){
@@ -204,7 +204,8 @@ async function loadProspects(){
 }
 async function saveProspects(){
   if(!S.loaded){say("Prospects haven't loaded, so nothing was saved. Reload and try again.","err");return false}
-  S.prospects=S.prospects.filter(function(r){return !isExcludedProspect(r)});\n  var res=await sb.from("riseone_data").upsert({owner_id:S.user.id,payload:S.prospects,updated_at:new Date().toISOString()});
+  S.prospects=S.prospects.filter(function(r){return !isExcludedProspect(r)});
+  var res=await sb.from("riseone_data").upsert({owner_id:S.user.id,payload:S.prospects,updated_at:new Date().toISOString()});
   if(res.error){say("Save failed: "+res.error.message,"err");return false}
   return true;
 }
