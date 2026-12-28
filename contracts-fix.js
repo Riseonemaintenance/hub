@@ -6,7 +6,7 @@
   function isEngland(t){
     var r=String(t.region||"").toLowerCase();
     var excluded=[t.buyer,t.title,t.source,t.url].join(" ").toLowerCase();
-    if(/cornwall housing|\bccs\b/.test(excluded))return false;
+    if(/cornwall housing|\bccs\b|corserv/.test(excluded))return false;
     if(/\b(scotland|wales|northern ireland|republic of ireland)\b/.test(r))return false;
     if(/\b(ukm|ukl|ukn)\d*/i.test(r))return false;
     return true; // Includes England, London, English regions and UK-wide notices pending buyer eligibility review.
