@@ -4,7 +4,9 @@
   if(!window.sb||!window.S)return;
   var stages=["New","Interested","Bidding","Submitted","Won","Lost","Skipped"];
   function isEngland(t){
-    var r=String(t.region||"").toLowerCase();\n    var excluded=[t.buyer,t.title,t.source,t.url].join(" ").toLowerCase();\n    if(/cornwall housing|\bccs\b/.test(excluded))return false;
+    var r=String(t.region||"").toLowerCase();
+    var excluded=[t.buyer,t.title,t.source,t.url].join(" ").toLowerCase();
+    if(/cornwall housing|\bccs\b/.test(excluded))return false;
     if(/\b(scotland|wales|northern ireland|republic of ireland)\b/.test(r))return false;
     if(/\b(ukm|ukl|ukn)\d*/i.test(r))return false;
     return true; // Includes England, London, English regions and UK-wide notices pending buyer eligibility review.
