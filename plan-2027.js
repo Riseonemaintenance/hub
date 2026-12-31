@@ -3,7 +3,7 @@
  "use strict";
  if(!window.S||!window.shell||!window.go||!window.sb)return;
  var KEY="riseone_2027_operating_plan_v1", ROW_ID="riseone-2027-plan";
- var plan={months:{},weekly:{},notes:""}, cloudLoaded=false, loading=false, syncStatus="Not yet synced", saveTimer=null, channel=null;
+ var plan={months:{},weekly:{},notes:""}, cloudLoaded=false, loading=false, loadFailed=false, syncStatus="Not yet synced", saveTimer=null, channel=null;
  try{var saved=JSON.parse(localStorage.getItem(KEY)||"{}");if(saved&&typeof saved==="object")plan=Object.assign(plan,saved)}catch(e){}
  var workstreams=[
   ["Bude & Cornwall cleaning","Secure paid January work; build recurring holiday-let, residential and commercial cleaning."],
@@ -53,7 +53,7 @@
   loading=true;setStatus("Connecting to RiseOne cloud…");
   var res=await window.sb.from("riseone_admin_data").select("payload,updated_at").eq("id",ROW_ID).maybeSingle();
   loading=false;
-  if(res.error){setStatus("Cloud connection error: "+res.error.message);return}
+  if(res.error){loadFailed=true;setStatus("Cloud connection error: "+res.error.message);if(window.S.tab==="plan2027")window.go();return}
   if(res.data&&res.data.payload&&typeof res.data.payload==="object"){
    var remote=res.data.payload;
    if(hasContent(remote)){plan=Object.assign({months:{},weekly:{},notes:""},remote);localSave();setStatus("Loaded shared RiseOne plan");}
@@ -75,7 +75,7 @@
  function monthKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
  function monthData(k){if(!plan.months[k])plan.months[k]={target:"",status:"Not started",notes:""};return plan.months[k]}
  function page(){
-  if(!cloudLoaded){loadCloud();var wait=el("section",{class:"r27"},el("h1",{},"RiseOne 2027 operating plan"),el("div",{class:"r27-card"},el("p",{},"Connecting to your secure shared plan…"),el("p",{class:"r27-muted",id:"r27-sync-status"},syncStatus)));return wait}
+  if(!cloudLoaded){if(!loadFailed)loadCloud();var wait=el("section",{class:"r27"},el("h1",{},"RiseOne 2027 operating plan"),el("div",{class:"r27-card"},el("p",{},loadFailed?"The shared plan could not be loaded. Your saved cloud data has not been overwritten.":"Connecting to your secure shared plan…"),el("p",{class:"r27-muted",id:"r27-sync-status"},syncStatus)));if(loadFailed){var retry=el("button",{class:"r27-btn"},"Retry cloud connection");retry.onclick=function(){loadFailed=false;loadCloud()};wait.append(retry)}return wait}
   var box=el("section",{class:"r27"});
   var done=0,total=routines.length*4;
   routines.forEach(function(r,i){for(var j=0;j<4;j++)if(plan.weekly[i+"-"+j])done++});
