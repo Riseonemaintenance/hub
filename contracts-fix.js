@@ -12,7 +12,7 @@
     // Show only records whose actual tender-item delivery region has been verified as England.
     if(!/confirmed england delivery region/.test(r))return false;
     if(/\b(scotland|wales|northern ireland|republic of ireland)\b/.test(r))return false;
-    if(/\b(ukm|ukl|ukn)\\d*/i.test(r))return false;
+    if(/\b(ukm|ukl|ukn)\d*/i.test(r))return false;
     return true;
   }
   function expired(t){
