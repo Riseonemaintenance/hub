@@ -6,10 +6,14 @@
   function isEngland(t){
     var r=String(t.region||"").toLowerCase();
     var excluded=[t.buyer,t.title,t.source,t.url].join(" ").toLowerCase();
-    if(/cornwall housing|\bccs\b|corserv/.test(excluded))return false;
-    if(/\b(scotland|wales|northern ireland|republic of ireland)\b/.test(r))return false;
-    if(/\b(ukm|ukl|ukn)\d*/i.test(r))return false;
-    return true; // Includes England, London, English regions and UK-wide notices pending buyer eligibility review.
+    if(/cornwall\\s+council|cornwall\\s+housing|crown commercial service|\\bccs\\b|corserv/.test(excluded))return false;
+    // A buyer's registered address is not proof of the contract delivery location.
+    if(/buyer address only|delivery site unverified/.test(r))return false;
+    // Show only records whose actual tender-item delivery region has been verified as England.
+    if(!/confirmed england delivery region/.test(r))return false;
+    if(/\\b(scotland|wales|northern ireland|republic of ireland)\\b/.test(r))return false;
+    if(/\\b(ukm|ukl|ukn)\\d*/i.test(r))return false;
+    return true;
   }
   function expired(t){
     if(!t.deadline)return false;
@@ -35,7 +39,7 @@
     var won=rows.filter(function(t){return t.status==="Won";});
     var box=h("div",null,
       h("h1",null,"England contract pipeline"),
-      h("p",{class:"lead"},rows.length+" England / England-eligible records · Scotland, Wales and Northern Ireland excluded from this view. UK-wide notices remain subject to checking whether England delivery is allowed."),
+      h("p",{class:"lead"},rows.length+" opportunities with confirmed England delivery regions · buyer-office postcodes alone are excluded. Check the official notice for exact sites, subcontracting eligibility and bid terms."),
       S.tendersErr?h("div",{class:"msg err"},"Tender data error: "+S.tendersErr):null,
       h("div",{class:"stats"},
         h("div",{class:"stat"},h("b",null,String(open.length)),h("span",null,"Open / actionable")),
