@@ -6,13 +6,13 @@
   function isEngland(t){
     var r=String(t.region||"").toLowerCase();
     var excluded=[t.buyer,t.title,t.source,t.url].join(" ").toLowerCase();
-    if(/cornwall\\s+council|cornwall\\s+housing|crown commercial service|\\bccs\\b|corserv/.test(excluded))return false;
+    if(/cornwall\s+council|cornwall\s+housing|crown commercial service|\bccs\b|corserv/.test(excluded))return false;
     // A buyer's registered address is not proof of the contract delivery location.
     if(/buyer address only|delivery site unverified/.test(r))return false;
     // Show only records whose actual tender-item delivery region has been verified as England.
     if(!/confirmed england delivery region/.test(r))return false;
-    if(/\\b(scotland|wales|northern ireland|republic of ireland)\\b/.test(r))return false;
-    if(/\\b(ukm|ukl|ukn)\\d*/i.test(r))return false;
+    if(/\b(scotland|wales|northern ireland|republic of ireland)\b/.test(r))return false;
+    if(/\b(ukm|ukl|ukn)\\d*/i.test(r))return false;
     return true;
   }
   function expired(t){
