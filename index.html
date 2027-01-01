@@ -330,26 +330,58 @@ window.setInterval(function(){
 
 
 /* ---------- screens ---------- */
+var recoveryMode=false;
+function showPasswordReset(){
+  recoveryMode=true;
+  var p1=h("input",{type:"password",autocomplete:"new-password",placeholder:"New password",required:true});
+  var p2=h("input",{type:"password",autocomplete:"new-password",placeholder:"Confirm new password",required:true});
+  var out=h("div");
+  var save=h("button",{class:"btn",type:"submit"},"Save new password");
+  var form=h("form",{onsubmit:async function(ev){
+    ev.preventDefault();out.replaceChildren();
+    if(p1.value.length<8){out.append(h("div",{class:"msg err"},"Use at least 8 characters for your password."));return}
+    if(p1.value!==p2.value){out.append(h("div",{class:"msg err"},"The passwords do not match."));return}
+    save.disabled=true;save.textContent="Saving…";
+    var res=await sb.auth.updateUser({password:p1.value});
+    save.disabled=false;save.textContent="Save new password";
+    if(res.error){out.append(h("div",{class:"msg err"},"Couldn't update password: "+res.error.message+" Request a fresh reset email and open its link in this browser."));return}
+    recoveryMode=false;
+    var session=await sb.auth.getSession();
+    var u=session.data&&session.data.session&&session.data.session.user;
+    if(u&&String(u.email||"").toLowerCase()===ADMIN_EMAIL){S.user=u;S.booted=u.id;out.append(h("div",{class:"msg ok"},"Password updated. Opening your RiseOne hub…"));setTimeout(boot,400)}
+    else{await sb.auth.signOut();showAuth("Password updated. Please sign in with your new password.");}
+  }},h("div",{class:"field"},h("label",null,"New password"),p1),h("div",{class:"field"},h("label",null,"Confirm new password"),p2),save);
+  root.replaceChildren(h("main",{class:"auth"},logo(),h("h1",{style:"margin-top:28px"},"Set a new password"),h("p",{class:"lead"},"Choose a new password for the RiseOne admin account."),form,out));
+}
 function showAuth(note){
   var email=h("input",{type:"email",id:"em",autocomplete:"email",value:ADMIN_EMAIL,readonly:true});
   var password=h("input",{type:"password",id:"pw",autocomplete:"current-password",placeholder:"Enter admin password"});
-  var btn=h("button",{class:"btn",type:"submit"},"Email me a sign-in link");
-  var signBtn=h("button",{class:"btn",type:"button",style:"width:100%;margin-top:10px",onclick:async function(){
+  var out=h("div");
+  if(note)out.append(h("div",{class:"msg err"},note));
+  var signBtn=h("button",{class:"btn",type:"button",style:"width:100%",onclick:async function(){
     signBtn.disabled=true;signBtn.textContent="Signing in…";out.replaceChildren();
     var res=await sb.auth.signInWithPassword({email:ADMIN_EMAIL,password:password.value});
     signBtn.disabled=false;signBtn.textContent="Sign in";
-    if(res.error)out.append(h("div",{class:"msg err"},"Couldn't sign in: "+res.error.message+" If you haven't set an admin password, use the email sign-in link above."));
+    if(res.error)out.append(h("div",{class:"msg err"},"Couldn't sign in: "+res.error.message+" If you don't know your password, choose Reset password."));
   }},"Sign in");
-  var out=h("div");
-  if(note)out.append(h("div",{class:"msg err"},note));
-  var form=h("form",{onsubmit:async function(ev){
-    ev.preventDefault();btn.disabled=true;out.replaceChildren();
+  var resetBtn=h("button",{class:"btn ghost",type:"button",style:"width:100%;margin-top:10px",onclick:async function(){
+    resetBtn.disabled=true;resetBtn.textContent="Sending reset email…";out.replaceChildren();
+    var res=await sb.auth.resetPasswordForEmail(ADMIN_EMAIL,{redirectTo:"https://riseonemaintenance.github.io/hub/"});
+    resetBtn.disabled=false;resetBtn.textContent="Reset password";
+    if(res.error)out.append(h("div",{class:"msg err"},"Couldn't send password reset: "+res.error.message));
+    else out.append(h("div",{class:"msg ok"},"Password reset email requested for "+ADMIN_EMAIL+". Open the newest email in this browser and follow the link to set your new password. Check spam if needed."));
+  }},"Reset password");
+  var linkBtn=h("button",{class:"btn ghost",type:"button",style:"width:100%;margin-top:10px",onclick:async function(){
+    linkBtn.disabled=true;linkBtn.textContent="Sending sign-in link…";out.replaceChildren();
     var res=await sb.auth.signInWithOtp({email:ADMIN_EMAIL,options:{emailRedirectTo:"https://riseonemaintenance.github.io/hub/",shouldCreateUser:false}});
-    btn.disabled=false;
+    linkBtn.disabled=false;linkBtn.textContent="Email me a sign-in link";
     if(res.error)out.append(h("div",{class:"msg err"},"Couldn't send the link: "+res.error.message));
-    else out.append(h("div",{class:"msg ok"},"Link sent. Open it in this browser to sign in. Check spam if it doesn't arrive."));
-  }},h("div",null,h("label",{for:"em"},"Admin email"),email),btn,
-    h("div",{class:"field",style:"margin-top:14px"},h("label",{for:"pw"},"Admin password"),password),signBtn);
+    else out.append(h("div",{class:"msg ok"},"Sign-in link requested for "+ADMIN_EMAIL+". Open the newest email in this browser."));
+  }},"Email me a sign-in link");
+  var form=h("form",{onsubmit:function(ev){ev.preventDefault();signBtn.click()}},
+    h("div",null,h("label",{for:"em"},"Admin email"),email),
+    h("div",{class:"field",style:"margin-top:14px"},h("label",{for:"pw"},"Admin password"),password),
+    signBtn,resetBtn,linkBtn);
   root.replaceChildren(h("main",{class:"auth"},logo(),h("h1",{style:"margin-top:28px"},"Subcontractor Hub"),h("p",{class:"lead"},"Private admin area. Sign in with your admin email."),form,out));
 }
 
@@ -779,6 +811,8 @@ async function boot(){
 }
 sb.auth.onAuthStateChange(function(ev,session){
   var u=session&&session.user||null;
+  if(ev==="PASSWORD_RECOVERY"){showPasswordReset();return}
+  if(recoveryMode){showPasswordReset();return}
   if(!u){if(S.realtime){sb.removeChannel(S.realtime);S.realtime=null;}if(S.changeTimer)clearTimeout(S.changeTimer);S.user=null;S.booted=null;S.loaded=false;S.prospects=[];S.apps=[];S.appsErr="";S.realtimeStatus="Disconnected";showAuth();return}
   if(String(u.email||"").trim().toLowerCase()!==ADMIN_EMAIL){
     S.user=null;S.booted=null;S.loaded=false;S.prospects=[];S.apps=[];S.appsErr="";
