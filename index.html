@@ -337,7 +337,7 @@ function showAuth(note){
   if(note)out.append(h("div",{class:"msg err"},note));
   var form=h("form",{onsubmit:async function(ev){
     ev.preventDefault();btn.disabled=true;out.replaceChildren();
-    var res=await sb.auth.signInWithOtp({email:ADMIN_EMAIL,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});
+    var res=await sb.auth.signInWithOtp({email:ADMIN_EMAIL,options:{emailRedirectTo:"https://riseonemaintenance.github.io/hub/",shouldCreateUser:false}});
     btn.disabled=false;
     if(res.error)out.append(h("div",{class:"msg err"},"Couldn't send the link: "+res.error.message));
     else out.append(h("div",{class:"msg ok"},"Link sent. Open it in this browser to sign in. Check spam if it doesn't arrive."));
