@@ -332,7 +332,14 @@ window.setInterval(function(){
 /* ---------- screens ---------- */
 function showAuth(note){
   var email=h("input",{type:"email",id:"em",autocomplete:"email",value:ADMIN_EMAIL,readonly:true});
+  var password=h("input",{type:"password",id:"pw",autocomplete:"current-password",placeholder:"Enter admin password"});
   var btn=h("button",{class:"btn",type:"submit"},"Email me a sign-in link");
+  var signBtn=h("button",{class:"btn",type:"button",style:"width:100%;margin-top:10px",onclick:async function(){
+    signBtn.disabled=true;signBtn.textContent="Signing in…";out.replaceChildren();
+    var res=await sb.auth.signInWithPassword({email:ADMIN_EMAIL,password:password.value});
+    signBtn.disabled=false;signBtn.textContent="Sign in";
+    if(res.error)out.append(h("div",{class:"msg err"},"Couldn't sign in: "+res.error.message+" If you haven't set an admin password, use the email sign-in link above."));
+  }},"Sign in");
   var out=h("div");
   if(note)out.append(h("div",{class:"msg err"},note));
   var form=h("form",{onsubmit:async function(ev){
@@ -341,7 +348,8 @@ function showAuth(note){
     btn.disabled=false;
     if(res.error)out.append(h("div",{class:"msg err"},"Couldn't send the link: "+res.error.message));
     else out.append(h("div",{class:"msg ok"},"Link sent. Open it in this browser to sign in. Check spam if it doesn't arrive."));
-  }},h("div",null,h("label",{for:"em"},"Admin email"),email),btn);
+  }},h("div",null,h("label",{for:"em"},"Admin email"),email),btn,
+    h("div",{class:"field",style:"margin-top:14px"},h("label",{for:"pw"},"Admin password"),password),signBtn);
   root.replaceChildren(h("main",{class:"auth"},logo(),h("h1",{style:"margin-top:28px"},"Subcontractor Hub"),h("p",{class:"lead"},"Private admin area. Sign in with your admin email."),form,out));
 }
 
